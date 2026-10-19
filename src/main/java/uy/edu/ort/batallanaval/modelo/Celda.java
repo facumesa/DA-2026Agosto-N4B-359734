@@ -5,6 +5,7 @@ public class Celda {
     private int x;
     private int y;
     private Barco barco;
+    private boolean disparada;
 
     public Celda(int x, int y) {
         this.x = x;
@@ -30,4 +31,17 @@ public class Celda {
     public void ocupar(Barco barco) {
         this.barco = barco;
     }
+
+    public boolean fueDisparada() {
+        return disparada;
+    }
+
+    public void registrarDisparo() {
+        disparada = true;
+    }
+
+    public void desocupar() {
+        barco = null;
+    }
+
 }

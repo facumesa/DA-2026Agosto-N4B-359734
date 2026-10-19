@@ -41,35 +41,79 @@ public class OceanoTest {
     }
 
     @Test
-void probarFueraDelOceano() {
+    void probarFueraDelOceano() {
 
-    Oceano oceano = new Oceano(8, 8);
-    Barco barco = new Barco(new Tipo("Crucero", 3));
+        Oceano oceano = new Oceano(8, 8);
+        Barco barco = new Barco(new Tipo("Crucero", 3));
 
-    assertFalse(oceano.posicionarBarco(barco, 7, 3, true));
-}
+        assertFalse(oceano.posicionarBarco(barco, 7, 3, true));
+    }
 
-@Test
-void probarSuperposicion() {
+    @Test
+    void probarSuperposicion() {
 
-    Oceano oceano = new Oceano(8, 8);
-    Tipo tipo = new Tipo("Crucero", 3);
+        Oceano oceano = new Oceano(8, 8);
+        Tipo tipo = new Tipo("Crucero", 3);
 
-    oceano.posicionarBarco(new Barco(tipo), 2, 4, true);
+        oceano.posicionarBarco(new Barco(tipo), 2, 4, true);
 
-    assertFalse(oceano.posicionarBarco(
-            new Barco(tipo), 3, 4, true));
-}
+        assertFalse(oceano.posicionarBarco(
+                new Barco(tipo), 3, 4, true));
+    }
 
-@Test
-void probarContactoDiagonal() {
+    @Test
+    void probarContactoDiagonal() {
 
-    Oceano oceano = new Oceano(8, 8);
+        Oceano oceano = new Oceano(8, 8);
 
-    oceano.posicionarBarco(
-            new Barco(new Tipo("Destructor", 1)), 2, 2, true);
+        oceano.posicionarBarco(
+                new Barco(new Tipo("Destructor", 1)), 2, 2, true);
 
-    assertFalse(oceano.posicionarBarco(
-            new Barco(new Tipo("Destructor", 1)), 3, 3, true));
-}
+        assertFalse(oceano.posicionarBarco(
+                new Barco(new Tipo("Destructor", 1)), 3, 3, true));
+    }
+
+    @Test
+    void probarDisparos() {
+
+        Oceano oceano = new Oceano(8, 8);
+
+        Tipo crucero = new Tipo("Crucero", 3);
+        Barco barco = new Barco(crucero);
+
+        oceano.posicionarBarco(barco, 2, 4, true);
+
+        // Disparo al agua.
+        assertEquals(
+                ResultadoDisparo.AGUA,
+                oceano.recibirDisparo(0, 0));
+
+        // Primer impacto.
+        assertEquals(
+                ResultadoDisparo.IMPACTO,
+                oceano.recibirDisparo(2, 4));
+
+        // Segundo impacto.
+        assertEquals(
+                ResultadoDisparo.IMPACTO,
+                oceano.recibirDisparo(3, 4));
+
+        // Último impacto: barco hundido.
+        assertEquals(
+                ResultadoDisparo.HUNDIDO,
+                oceano.recibirDisparo(4, 4));
+
+        assertTrue(barco.estaHundido());
+
+        // No podemos repetir un disparo.
+        assertEquals(
+                ResultadoDisparo.YA_DISPARADA,
+                oceano.recibirDisparo(4, 4));
+
+        // Coordenadas inválidas.
+        assertEquals(
+                ResultadoDisparo.FUERA_DEL_OCEANO,
+                oceano.recibirDisparo(10, 10));
+    }
+
 }

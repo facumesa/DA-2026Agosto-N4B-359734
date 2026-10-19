@@ -28,5 +28,44 @@ public class Barco {
     public boolean estaPosicionado() {
         return celdas.size() == getTamano();
     }
-}
 
+    public boolean estaHundido() {
+
+        if (!estaPosicionado()) {
+            return false;
+        }
+
+        for (Celda celda : celdas) {
+
+            if (!celda.fueDisparada()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public void desposicionar() {
+
+        for (Celda celda : celdas) {
+            celda.desocupar();
+        }
+
+        celdas.clear();
+    }
+
+    public int getPartesSanas() {
+
+        int sanas = 0;
+
+        for (Celda celda : celdas) {
+
+            if (!celda.fueDisparada()) {
+                sanas++;
+            }
+        }
+
+        return sanas;
+    }
+
+}

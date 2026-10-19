@@ -116,4 +116,35 @@ public class Oceano {
         return true;
     }
 
+    public ResultadoDisparo recibirDisparo(int x, int y) {
+
+        Celda celda = obtenerCelda(x, y);
+
+        if (celda == null) {
+            return ResultadoDisparo.FUERA_DEL_OCEANO;
+        }
+
+        if (celda.fueDisparada()) {
+            return ResultadoDisparo.YA_DISPARADA;
+        }
+
+        celda.registrarDisparo();
+
+        if (!celda.estaOcupada()) {
+            return ResultadoDisparo.AGUA;
+        }
+
+        Barco barco = celda.getBarco();
+
+        if (barco.estaHundido()) {
+            return ResultadoDisparo.HUNDIDO;
+        }
+
+        return ResultadoDisparo.IMPACTO;
+    }
+
+    public void desposicionarBarco(Barco barco) {
+        barco.desposicionar();
+    }
+
 }

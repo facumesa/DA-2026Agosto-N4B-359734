@@ -1,0 +1,440 @@
+
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Batalla Naval - Laboratorio</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #101b2b;
+            color: white;
+            text-align: center;
+            padding: 20px;
+        }
+
+        h1 {
+            color: #71c8ff;
+        }
+
+        .panel {
+            background: #1c2d43;
+            padding: 20px;
+            border-radius: 12px;
+            margin: 15px auto;
+            max-width: 1050px;
+        }
+
+        .configuracion {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .campo {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        input[type="number"] {
+            width: 65px;
+            padding: 7px;
+            text-align: center;
+        }
+
+        select, button {
+            padding: 9px;
+            border-radius: 5px;
+            margin: 5px;
+        }
+
+        button {
+            cursor: pointer;
+        }
+
+        .oceanos {
+            display: flex;
+            justify-content: center;
+            gap: 35px;
+            flex-wrap: wrap;
+        }
+
+        .tablero {
+            display: grid;
+            gap: 3px;
+            margin: 18px auto;
+            width: max-content;
+        }
+
+        .celda {
+            width: 34px;
+            height: 34px;
+            border: none;
+            border-radius: 4px;
+            background: #438fc0;
+            cursor: pointer;
+        }
+
+        .celda:hover {
+            background: #8ed6ff;
+        }
+
+        .ocupada {
+            background: #39a779;
+        }
+
+        #tableroMaquina .celda {
+            cursor: default;
+        }
+
+        #mensaje {
+            color: #ffdc85;
+            min-height: 24px;
+        }
+
+        #resumen {
+            color: #b9dbed;
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🚢 Batalla Naval</h1>
+    <p>Laboratorio del modelo Java</p>
+
+    <div class="panel">
+
+        <h2>Configuración de batalla</h2>
+
+        <div class="configuracion">
+
+            <div class="campo">
+                <label>Ancho</label>
+                <input type="number" id="ancho"
+                       min="6" max="12" value="8">
+            </div>
+
+            <div class="campo">
+                <label>Alto</label>
+                <input type="number" id="alto"
+                       min="6" max="12" value="8">
+            </div>
+
+        </div>
+
+        <h3>Cantidad de barcos</h3>
+
+        <div class="configuracion">
+
+            <div class="campo">
+                <label>Portaaviones (5)</label>
+                <input type="number" id="portaaviones"
+                       min="0" max="6" value="0">
+            </div>
+
+            <div class="campo">
+                <label>Acorazados (4)</label>
+                <input type="number" id="acorazados"
+                       min="0" max="6" value="0">
+            </div>
+
+            <div class="campo">
+                <label>Cruceros (3)</label>
+                <input type="number" id="cruceros"
+                       min="0" max="6" value="2">
+            </div>
+
+            <div class="campo">
+                <label>Submarinos (2)</label>
+                <input type="number" id="submarinos"
+                       min="0" max="6" value="0">
+            </div>
+
+            <div class="campo">
+                <label>Destructores (1)</label>
+                <input type="number" id="destructores"
+                       min="0" max="6" value="0">
+            </div>
+
+        </div>
+
+        <p id="resumen"></p>
+
+        <button onclick="iniciar()">
+            Crear nueva batalla
+        </button>
+
+    </div>
+
+    <div class="panel">
+
+        <div class="oceanos">
+
+            <div>
+                <h3>Océano humano</h3>
+
+                <label>Barco:</label>
+                <select id="barco"></select>
+
+                <label>
+                    <input type="checkbox"
+                           id="horizontal" checked>
+                    Horizontal
+                </label>
+
+                <div id="tablero" class="tablero"></div>
+            </div>
+
+            <div>
+                <h3>Océano máquina</h3>
+
+                <button onclick="posicionarMaquina()">
+                    Posicionar flota enemiga
+                </button>
+
+                <div id="tableroMaquina" class="tablero"></div>
+            </div>
+
+        </div>
+
+        <p id="mensaje">Configurá y creá una batalla.</p>
+
+    </div>
+
+    <script>
+
+        let datos = null;
+
+        function valor(id) {
+            return Number(document.getElementById(id).value);
+        }
+
+        function actualizarResumen() {
+
+            const ancho = valor("ancho");
+            const alto = valor("alto");
+
+            const ocupadas =
+                valor("portaaviones") * 5 +
+                valor("acorazados") * 4 +
+                valor("cruceros") * 3 +
+                valor("submarinos") * 2 +
+                valor("destructores");
+
+            const superficie = ancho * alto;
+            const porcentaje = superficie > 0
+                ? (ocupadas / superficie) * 100
+                : 0;
+
+            document.getElementById("resumen").textContent =
+                "Ocupación: " + ocupadas + " de " +
+                superficie + " celdas (" +
+                porcentaje.toFixed(1) + "%). " +
+                "Debe ser menor al 25%.";
+        }
+
+        async function iniciar() {
+
+            const parametros = new URLSearchParams({
+                ancho: valor("ancho"),
+                alto: valor("alto"),
+                portaaviones: valor("portaaviones"),
+                acorazados: valor("acorazados"),
+                cruceros: valor("cruceros"),
+                submarinos: valor("submarinos"),
+                destructores: valor("destructores")
+            });
+
+            const respuesta = await fetch(
+                "/prueba/iniciar?" + parametros.toString(),
+                { method: "POST" }
+            );
+
+            if (!respuesta.ok) {
+                document.getElementById("mensaje").textContent =
+                    "Configuración inválida. Revisá dimensiones, " +
+                    "cantidades y ocupación.";
+                return;
+            }
+
+            datos = null;
+
+            await actualizar();
+
+            document.getElementById("mensaje").textContent =
+                "¡Batalla creada! Ya podés posicionar tus barcos.";
+        }
+
+        async function actualizar() {
+
+            const respuesta = await fetch("/prueba/estado");
+
+            if (!respuesta.ok) {
+                return;
+            }
+
+            datos = await respuesta.json();
+
+            dibujarTablero();
+            dibujarTableroMaquina();
+            mostrarBarcos();
+        }
+
+        function dibujarTablero() {
+
+            const tablero = document.getElementById("tablero");
+
+            tablero.innerHTML = "";
+
+            tablero.style.gridTemplateColumns =
+                "repeat(" + datos.ancho + ", 34px)";
+
+            for (let y = 0; y < datos.alto; y++) {
+                for (let x = 0; x < datos.ancho; x++) {
+
+                    const celda = document.createElement("button");
+
+                    celda.className = "celda";
+
+                    if (datos.celdas[y][x]) {
+                        celda.classList.add("ocupada");
+                        celda.textContent = "🚢";
+                    }
+
+                    celda.onclick = () => posicionar(x, y);
+
+                    tablero.appendChild(celda);
+                }
+            }
+        }
+
+        function dibujarTableroMaquina() {
+
+            const tablero =
+                document.getElementById("tableroMaquina");
+
+            tablero.innerHTML = "";
+
+            tablero.style.gridTemplateColumns =
+                "repeat(" + datos.ancho + ", 34px)";
+
+            for (let y = 0; y < datos.alto; y++) {
+                for (let x = 0; x < datos.ancho; x++) {
+
+                    const celda = document.createElement("button");
+
+                    celda.className = "celda";
+                    celda.disabled = true;
+
+                    if (datos.celdasMaquina[y][x]) {
+                        celda.classList.add("ocupada");
+                        celda.textContent = "🚢";
+                    }
+
+                    tablero.appendChild(celda);
+                }
+            }
+        }
+
+        function mostrarBarcos() {
+
+            const selector = document.getElementById("barco");
+
+            selector.innerHTML = "";
+
+            datos.barcos.forEach((barco, indice) => {
+
+                if (!barco.posicionado) {
+
+                    const opcion =
+                        document.createElement("option");
+
+                    opcion.value = indice;
+
+                    opcion.textContent =
+                        barco.nombre + " (" +
+                        barco.tamano + " celdas)";
+
+                    selector.appendChild(opcion);
+                }
+            });
+
+            if (selector.options.length === 0) {
+                document.getElementById("mensaje").textContent =
+                    "¡Todos los barcos humanos están posicionados!";
+            }
+        }
+
+        async function posicionar(x, y) {
+
+            const selector = document.getElementById("barco");
+
+            if (!datos || selector.options.length === 0) {
+                return;
+            }
+
+            const parametros = new URLSearchParams({
+                indice: selector.value,
+                x: x,
+                y: y,
+                horizontal:
+                    document.getElementById("horizontal").checked
+            });
+
+            const respuesta = await fetch(
+                "/prueba/posicionar?" + parametros.toString(),
+                { method: "POST" }
+            );
+
+            if (!respuesta.ok) {
+                document.getElementById("mensaje").textContent =
+                    "No se puede posicionar el barco ahí.";
+                return;
+            }
+
+            await actualizar();
+        }
+
+        async function posicionarMaquina() {
+
+            if (!datos) {
+                document.getElementById("mensaje").textContent =
+                    "Primero creá una batalla.";
+                return;
+            }
+
+            const respuesta = await fetch(
+                "/prueba/posicionar-maquina",
+                { method: "POST" }
+            );
+
+            if (!respuesta.ok) {
+                document.getElementById("mensaje").textContent =
+                    "No se pudo posicionar la flota enemiga.";
+                return;
+            }
+
+            await actualizar();
+
+            document.getElementById("mensaje").textContent =
+                "¡Flota enemiga posicionada!";
+        }
+
+        document.querySelectorAll(
+            'input[type="number"]'
+        ).forEach(input => {
+            input.addEventListener("input", actualizarResumen);
+        });
+
+        actualizarResumen();
+
+    </script>
+
+</body>
+</html>

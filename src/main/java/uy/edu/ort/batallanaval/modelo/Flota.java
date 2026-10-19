@@ -18,4 +18,50 @@ public class Flota {
     public int cantidadBarcos() {
         return barcos.size();
     }
+
+    public boolean estaHundida() {
+
+        if (barcos.isEmpty()) {
+            return false;
+        }
+
+        for (Barco barco : barcos) {
+
+            if (!barco.estaHundido()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    public int getTamanoTotal() {
+
+        int total = 0;
+
+        for (Barco barco : barcos) {
+            total += barco.getTamano();
+        }
+
+        return total;
+    }
+
+    public int getPartesSanas() {
+        int total = 0;
+
+        for (Barco barco : barcos) {
+            total += barco.getPartesSanas();
+        }
+
+        return total;
+    }
+
+    public boolean contieneBarco(Barco barco) {
+        return barcos.contains(barco);
+    }
+
+    public List<Barco> getBarcos() {
+        return new ArrayList<>(barcos);
+    }
+
 }
