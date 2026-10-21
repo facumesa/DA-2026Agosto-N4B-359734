@@ -4,9 +4,11 @@ import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
+
 public class JugadorMaquina extends Jugador {
 
-    public JugadorMaquina(Oceano oceano, Flota flota) {
+    public JugadorMaquina(Oceano oceano, Flota flota) throws BatallaException {
         super(oceano, flota);
     }
 

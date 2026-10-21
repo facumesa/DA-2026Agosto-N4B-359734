@@ -12,24 +12,25 @@ public class Configuracion {
         detalles = new ArrayList<>();
     }
 
-    public void agregarDetalle(DetalleConfiguracion nuevoDetalle) throws BatallaException {
+    public void agregarDetalle(DetalleConfiguracion detalle)
+            throws BatallaException {
 
-        if (nuevoDetalle == null || nuevoDetalle.getTipo() == null) {
-            throw new BatallaException("El detalle o tipo de barco no puede ser nulo");
+        if (detalle == null) {
+            throw new BatallaException(
+                    "El detalle de configuración no puede ser nulo");
         }
 
-        if (!nuevoDetalle.cantidadValida()) {
-            throw new BatallaException("La cantidad de barcos debe estar entre 0 y 6");
-        }
+        for (DetalleConfiguracion existente : detalles) {
 
-        for (DetalleConfiguracion detalle : detalles) {
+            if (existente.getTipo().getNombre()
+                    .equalsIgnoreCase(detalle.getTipo().getNombre())) {
 
-            if (detalle.getTipo().getNombre().equalsIgnoreCase(nuevoDetalle.getTipo().getNombre())) {
-                throw new BatallaException("Ya existe un detalle para ese tipo de barco");
+                throw new BatallaException(
+                        "El tipo de barco ya existe en la configuración");
             }
         }
 
-        detalles.add(nuevoDetalle);
+        detalles.add(detalle);
     }
 
     public int getCantidadBarcos() {

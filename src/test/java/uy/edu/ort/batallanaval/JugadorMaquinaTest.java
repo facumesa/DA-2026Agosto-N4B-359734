@@ -11,10 +11,11 @@ import uy.edu.ort.batallanaval.modelo.Flota;
 import uy.edu.ort.batallanaval.modelo.JugadorMaquina;
 import uy.edu.ort.batallanaval.modelo.Oceano;
 import uy.edu.ort.batallanaval.modelo.Tipo;
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 public class JugadorMaquinaTest {
     @Test
-    void probarPosicionamientoVariosBarcos() {
+    void probarPosicionamientoVariosBarcos() throws BatallaException {
 
         Oceano oceano = new Oceano(10, 10);
         Flota flota = new Flota();
@@ -39,7 +40,7 @@ public class JugadorMaquinaTest {
     }
 
     @Test
-    void probarBacktrackingMaquina() {
+    void probarBacktrackingMaquina() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
         Flota flota = new Flota();
@@ -81,7 +82,7 @@ public class JugadorMaquinaTest {
     }
 
     @Test
-    void probarNoPosicionarFlotaDosVeces() {
+    void probarNoPosicionarFlotaDosVeces() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
         Flota flota = new Flota();

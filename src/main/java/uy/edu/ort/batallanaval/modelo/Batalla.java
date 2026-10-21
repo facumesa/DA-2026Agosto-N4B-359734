@@ -13,14 +13,10 @@ public class Batalla {
     public Batalla(String lugar, int ancho, int alto,
             Configuracion configuracion) throws BatallaException {
 
-        if (configuracion == null) {
-            throw new BatallaException("Debe proporcionar una configuración");
-        }
-
-        configuracion.validar(ancho, alto);
-
         this.lugar = lugar;
         this.estado = EstadoBatalla.EN_PREPARACION;
+
+        validar(ancho, alto, configuracion);
 
         Oceano oceanoHumano = new Oceano(ancho, alto);
         Oceano oceanoMaquina = new Oceano(ancho, alto);
@@ -75,6 +71,20 @@ public class Batalla {
         }
     }
 
+    public void reiniciarPosicionesHumanas() throws BatallaException {
+
+        if (estado != EstadoBatalla.EN_PREPARACION) {
+            throw new BatallaException(
+                    "Solo se pueden reiniciar posiciones durante la preparación");
+        }
+
+        for (Barco barco : humano.getFlota().getBarcos()) {
+            if (barco.estaPosicionado()) {
+                humano.getOceano().desposicionarBarco(barco);
+            }
+        }
+    }
+
     public String getLugar() {
         return lugar;
     }
@@ -105,5 +115,22 @@ public class Batalla {
 
     public Flota getFlotaMaquina() {
         return maquina.getFlota();
+    }
+
+    public void validar(int ancho, int alto,
+            Configuracion configuracion)
+            throws BatallaException {
+
+        if (lugar == null || lugar.isBlank()) {
+            throw new BatallaException(
+                    "La batalla debe tener un lugar");
+        }
+
+        if (configuracion == null) {
+            throw new BatallaException(
+                    "La batalla debe tener una configuración");
+        }
+
+        configuracion.validar(ancho, alto);
     }
 }

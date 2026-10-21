@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="es">
 
@@ -47,7 +46,8 @@
             text-align: center;
         }
 
-        select, button {
+        select,
+        button {
             padding: 9px;
             border-radius: 5px;
             margin: 5px;
@@ -116,14 +116,12 @@
 
             <div class="campo">
                 <label>Ancho</label>
-                <input type="number" id="ancho"
-                       min="6" max="12" value="8">
+                <input type="number" id="ancho" min="6" max="12" value="8">
             </div>
 
             <div class="campo">
                 <label>Alto</label>
-                <input type="number" id="alto"
-                       min="6" max="12" value="8">
+                <input type="number" id="alto" min="6" max="12" value="8">
             </div>
 
         </div>
@@ -134,32 +132,27 @@
 
             <div class="campo">
                 <label>Portaaviones (5)</label>
-                <input type="number" id="portaaviones"
-                       min="0" max="6" value="0">
+                <input type="number" id="portaaviones" min="0" max="6" value="0">
             </div>
 
             <div class="campo">
                 <label>Acorazados (4)</label>
-                <input type="number" id="acorazados"
-                       min="0" max="6" value="0">
+                <input type="number" id="acorazados" min="0" max="6" value="0">
             </div>
 
             <div class="campo">
                 <label>Cruceros (3)</label>
-                <input type="number" id="cruceros"
-                       min="0" max="6" value="2">
+                <input type="number" id="cruceros" min="0" max="6" value="2">
             </div>
 
             <div class="campo">
                 <label>Submarinos (2)</label>
-                <input type="number" id="submarinos"
-                       min="0" max="6" value="0">
+                <input type="number" id="submarinos" min="0" max="6" value="0">
             </div>
 
             <div class="campo">
                 <label>Destructores (1)</label>
-                <input type="number" id="destructores"
-                       min="0" max="6" value="0">
+                <input type="number" id="destructores" min="0" max="6" value="0">
             </div>
 
         </div>
@@ -183,11 +176,13 @@
                 <select id="barco"></select>
 
                 <label>
-                    <input type="checkbox"
-                           id="horizontal" checked>
+                    <input type="checkbox" id="horizontal" checked>
                     Horizontal
                 </label>
 
+                <button onclick="reiniciarHumano()">
+                    Reiniciar posiciones
+                </button>
                 <div id="tablero" class="tablero"></div>
             </div>
 
@@ -237,6 +232,31 @@
                 superficie + " celdas (" +
                 porcentaje.toFixed(1) + "%). " +
                 "Debe ser menor al 25%.";
+        }
+
+        async function reiniciarHumano() {
+
+            if (!datos) {
+                document.getElementById("mensaje").textContent =
+                    "Primero creá una batalla.";
+                return;
+            }
+
+            const respuesta = await fetch(
+                "/prueba/reiniciar-humano",
+                { method: "POST" }
+            );
+
+            if (!respuesta.ok) {
+                document.getElementById("mensaje").textContent =
+                    "No se pudieron reiniciar las posiciones.";
+                return;
+            }
+
+            await actualizar();
+
+            document.getElementById("mensaje").textContent =
+                "¡Posiciones reiniciadas! Podés colocar tus barcos nuevamente.";
         }
 
         async function iniciar() {
@@ -437,4 +457,5 @@
     </script>
 
 </body>
+
 </html>

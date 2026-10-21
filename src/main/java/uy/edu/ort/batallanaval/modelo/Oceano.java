@@ -3,15 +3,20 @@ package uy.edu.ort.batallanaval.modelo;
 import java.util.ArrayList;
 import java.util.List;
 
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
+
 public class Oceano {
 
     private int ancho;
     private int alto;
     private Celda[][] celdas;
 
-    public Oceano(int ancho, int alto) {
+    public Oceano(int ancho, int alto) throws BatallaException {
         this.ancho = ancho;
         this.alto = alto;
+
+        validar();
+
         this.celdas = new Celda[alto][ancho];
 
         for (int y = 0; y < alto; y++) {
@@ -145,6 +150,19 @@ public class Oceano {
 
     public void desposicionarBarco(Barco barco) {
         barco.desposicionar();
+    }
+
+    public void validar() throws BatallaException {
+
+        if (ancho < 6 || ancho > 12) {
+            throw new BatallaException(
+                    "El ancho del océano debe estar entre 6 y 12");
+        }
+
+        if (alto < 6 || alto > 12) {
+            throw new BatallaException(
+                    "El alto del océano debe estar entre 6 y 12");
+        }
     }
 
 }

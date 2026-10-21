@@ -4,11 +4,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import uy.edu.ort.batallanaval.modelo.*;
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 public class FlotaTest {
 
     @Test
-    void probarIntegridadYHundimiento() {
+    void probarIntegridadYHundimiento() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
 

@@ -1,8 +1,10 @@
 package uy.edu.ort.batallanaval.modelo;
 
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
+
 public class FabricaFlotas {
 
-    public static Flota crearFlota(Configuracion configuracion) {
+    public static Flota crearFlota(Configuracion configuracion) throws BatallaException {
 
         Flota flota = new Flota();
 

@@ -4,11 +4,12 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import uy.edu.ort.batallanaval.modelo.*;
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 public class OceanoTest {
 
     @Test
-    void probarPosicionamiento() {
+    void probarPosicionamiento() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
 
@@ -41,7 +42,7 @@ public class OceanoTest {
     }
 
     @Test
-    void probarFueraDelOceano() {
+    void probarFueraDelOceano() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
         Barco barco = new Barco(new Tipo("Crucero", 3));
@@ -50,7 +51,7 @@ public class OceanoTest {
     }
 
     @Test
-    void probarSuperposicion() {
+    void probarSuperposicion() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
         Tipo tipo = new Tipo("Crucero", 3);
@@ -62,7 +63,7 @@ public class OceanoTest {
     }
 
     @Test
-    void probarContactoDiagonal() {
+    void probarContactoDiagonal() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
 
@@ -74,7 +75,7 @@ public class OceanoTest {
     }
 
     @Test
-    void probarDisparos() {
+    void probarDisparos() throws BatallaException {
 
         Oceano oceano = new Oceano(8, 8);
 

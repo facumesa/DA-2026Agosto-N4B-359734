@@ -3,14 +3,18 @@ package uy.edu.ort.batallanaval.modelo;
 import java.util.ArrayList;
 import java.util.List;
 
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
+
 public class Barco {
 
     private Tipo tipo;
     private List<Celda> celdas;
 
-    public Barco(Tipo tipo) {
+    public Barco(Tipo tipo) throws BatallaException {
         this.tipo = tipo;
         this.celdas = new ArrayList<>();
+
+        validar();
     }
 
     public Tipo getTipo() {
@@ -66,6 +70,14 @@ public class Barco {
         }
 
         return sanas;
+    }
+
+    public void validar() throws BatallaException {
+
+        if (tipo == null) {
+            throw new BatallaException(
+                    "El barco debe tener un tipo");
+        }
     }
 
 }

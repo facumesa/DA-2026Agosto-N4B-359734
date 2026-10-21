@@ -33,48 +33,49 @@ public class PruebaController {
             Configuracion configuracion = new Configuracion();
 
             configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                    new Tipo("Portaaviones", 5), portaaviones
-                )
-            );
+                    new DetalleConfiguracion(
+                            new Tipo("Portaaviones", 5), portaaviones));
 
             configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                    new Tipo("Acorazado", 4), acorazados
-                )
-            );
+                    new DetalleConfiguracion(
+                            new Tipo("Acorazado", 4), acorazados));
 
             configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                    new Tipo("Crucero", 3), cruceros
-                )
-            );
+                    new DetalleConfiguracion(
+                            new Tipo("Crucero", 3), cruceros));
 
             configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                    new Tipo("Submarino", 2), submarinos
-                )
-            );
+                    new DetalleConfiguracion(
+                            new Tipo("Submarino", 2), submarinos));
 
             configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                    new Tipo("Destructor", 1), destructores
-                )
-            );
+                    new DetalleConfiguracion(
+                            new Tipo("Destructor", 1), destructores));
 
             Batalla nuevaBatalla = new Batalla(
-                "Batalla de prueba",
-                ancho,
-                alto,
-                configuracion
-            );
+                    "Batalla de prueba",
+                    ancho,
+                    alto,
+                    configuracion);
 
             batalla = nuevaBatalla;
 
         } catch (BatallaException e) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, e.getMessage()
-            );
+                    HttpStatus.BAD_REQUEST, e.getMessage());
+        }
+    }
+
+    @PostMapping("/reiniciar-humano")
+    public void reiniciarHumano() {
+
+        comprobarBatalla();
+
+        try {
+            batalla.reiniciarPosicionesHumanas();
+        } catch (BatallaException e) {
+            throw new ResponseStatusException(
+                    HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
 
@@ -97,11 +98,9 @@ public class PruebaController {
         for (int y = 0; y < alto; y++) {
             for (int x = 0; x < ancho; x++) {
 
-                celdas[y][x] =
-                    oceanoHumano.obtenerCelda(x, y).estaOcupada();
+                celdas[y][x] = oceanoHumano.obtenerCelda(x, y).estaOcupada();
 
-                celdasMaquina[y][x] =
-                    oceanoMaquina.obtenerCelda(x, y).estaOcupada();
+                celdasMaquina[y][x] = oceanoMaquina.obtenerCelda(x, y).estaOcupada();
             }
         }
 
@@ -136,24 +135,20 @@ public class PruebaController {
 
         comprobarBatalla();
 
-        List<Barco> barcos =
-            batalla.getFlotaHumana().getBarcos();
+        List<Barco> barcos = batalla.getFlotaHumana().getBarcos();
 
         if (indice < 0 || indice >= barcos.size()) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, "Barco inexistente"
-            );
+                    HttpStatus.BAD_REQUEST, "Barco inexistente");
         }
 
         try {
             batalla.posicionarBarcoHumano(
-                barcos.get(indice), x, y, horizontal
-            );
+                    barcos.get(indice), x, y, horizontal);
 
         } catch (BatallaException e) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, e.getMessage()
-            );
+                    HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
 
@@ -167,8 +162,7 @@ public class PruebaController {
 
         } catch (BatallaException e) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST, e.getMessage()
-            );
+                    HttpStatus.BAD_REQUEST, e.getMessage());
         }
     }
 
@@ -176,9 +170,8 @@ public class PruebaController {
 
         if (batalla == null) {
             throw new ResponseStatusException(
-                HttpStatus.BAD_REQUEST,
-                "Primero hay que crear una batalla"
-            );
+                    HttpStatus.BAD_REQUEST,
+                    "Primero hay que crear una batalla");
         }
     }
 }
