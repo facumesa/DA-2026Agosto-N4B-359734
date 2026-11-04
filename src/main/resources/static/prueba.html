@@ -202,6 +202,15 @@
 
     </div>
 
+
+    <button type="button" onclick="iniciarCombate()">
+        Iniciar combate
+    </button>
+    <p>
+        Estado actual:
+        <strong id="estadoBatalla">Sin batalla</strong>
+    </p>
+
     <script>
 
         let datos = null;
@@ -301,6 +310,9 @@
 
             datos = await respuesta.json();
 
+            document.getElementById("estadoBatalla").textContent =
+                datos.estado || "No informado por el servidor";
+
             dibujarTablero();
             dibujarTableroMaquina();
             mostrarBarcos();
@@ -385,7 +397,8 @@
                 }
             });
 
-            if (selector.options.length === 0) {
+            if (selector.options.length === 0 &&
+                    datos.estado === "EstadoPreparacion") {
                 document.getElementById("mensaje").textContent =
                     "¡Todos los barcos humanos están posicionados!";
             }
@@ -453,6 +466,25 @@
         });
 
         actualizarResumen();
+
+        async function iniciarCombate() {
+
+            if (!datos) {
+                document.getElementById("mensaje").textContent =
+                    "Primero creá una batalla.";
+                return;
+            }
+
+            const respuesta = await fetch("/prueba/iniciar-combate", {
+                method: "POST"
+            });
+
+            const mensaje = await respuesta.text();
+
+            await actualizar();
+
+            document.getElementById("mensaje").textContent = mensaje;
+        }
 
     </script>
 

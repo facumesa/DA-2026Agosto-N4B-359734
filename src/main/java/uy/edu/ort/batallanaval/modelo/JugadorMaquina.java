@@ -27,7 +27,6 @@ public class JugadorMaquina extends Jugador {
 
         List<Barco> barcos = getFlota().getBarcos();
 
-        // Caso base: ya posicionamos todos los barcos
         if (indice == barcos.size()) {
             return true;
         }
@@ -40,7 +39,6 @@ public class JugadorMaquina extends Jugador {
 
         int total = ancho * alto * 2;
 
-        // Punto de partida aleatorio
         int inicio = (int) (Math.random() * total);
 
         for (int i = 0; i < total; i++) {

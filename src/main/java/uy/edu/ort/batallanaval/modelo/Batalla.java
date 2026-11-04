@@ -1,12 +1,15 @@
+
 package uy.edu.ort.batallanaval.modelo;
 
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoBatalla;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
 
 public class Batalla {
 
     private String lugar;
     private EstadoBatalla estado;
-
     private JugadorHumano humano;
     private JugadorMaquina maquina;
 
@@ -14,7 +17,6 @@ public class Batalla {
             Configuracion configuracion) throws BatallaException {
 
         this.lugar = lugar;
-        this.estado = EstadoBatalla.EN_PREPARACION;
 
         validar(ancho, alto, configuracion);
 
@@ -26,16 +28,45 @@ public class Batalla {
 
         humano = new JugadorHumano(oceanoHumano, flotaHumana);
         maquina = new JugadorMaquina(oceanoMaquina, flotaMaquina);
+
+        estado = new EstadoPreparacion(this);
     }
+
+    // OPERACIONES PUBLICAS: DELEGAN EN EL ESTADO
 
     public boolean posicionarBarcoHumano(
             Barco barco, int x, int y, boolean horizontal)
             throws BatallaException {
 
-        if (estado != EstadoBatalla.EN_PREPARACION) {
-            throw new BatallaException(
-                    "La batalla no está en preparación");
-        }
+        return estado.posicionarBarcoHumano(
+                barco, x, y, horizontal);
+    }
+
+    public void posicionarFlotaMaquina() throws BatallaException {
+
+        estado.posicionarFlotaMaquina();
+    }
+
+    public void reiniciarPosicionesHumanas() throws BatallaException {
+
+        estado.reiniciarPosicionesHumanas();
+    }
+
+    public void cambiarEstado(EstadoBatalla nuevoEstado) {
+        
+        estado = nuevoEstado;
+    }
+
+    public void iniciarCombate() throws BatallaException {
+
+        estado.iniciarCombate();
+    }
+
+    // OPERACIONES INTERNAS: EJECUTAN LA LOGICA
+
+    public boolean ejecutarPosicionarBarcoHumano(
+            Barco barco, int x, int y, boolean horizontal)
+            throws BatallaException {
 
         if (barco == null || !humano.getFlota().contieneBarco(barco)) {
             throw new BatallaException(
@@ -58,12 +89,8 @@ public class Batalla {
         return true;
     }
 
-    public void posicionarFlotaMaquina() throws BatallaException {
-
-        if (estado != EstadoBatalla.EN_PREPARACION) {
-            throw new BatallaException(
-                    "La batalla no está en preparación");
-        }
+    public void ejecutarPosicionarFlotaMaquina()
+            throws BatallaException {
 
         if (!maquina.posicionarFlota()) {
             throw new BatallaException(
@@ -71,12 +98,8 @@ public class Batalla {
         }
     }
 
-    public void reiniciarPosicionesHumanas() throws BatallaException {
-
-        if (estado != EstadoBatalla.EN_PREPARACION) {
-            throw new BatallaException(
-                    "Solo se pueden reiniciar posiciones durante la preparación");
-        }
+    public void ejecutarReinicioPosicionesHumanas()
+            throws BatallaException {
 
         for (Barco barco : humano.getFlota().getBarcos()) {
             if (barco.estaPosicionado()) {
@@ -84,6 +107,8 @@ public class Batalla {
             }
         }
     }
+
+    // GETTERS
 
     public String getLugar() {
         return lugar;
@@ -116,6 +141,8 @@ public class Batalla {
     public Flota getFlotaMaquina() {
         return maquina.getFlota();
     }
+
+    // VALIDACIONES
 
     public void validar(int ancho, int alto,
             Configuracion configuracion)

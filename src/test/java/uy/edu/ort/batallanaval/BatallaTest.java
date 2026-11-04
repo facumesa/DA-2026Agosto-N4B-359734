@@ -5,6 +5,7 @@ import org.junit.jupiter.api.Test;
 import static org.junit.jupiter.api.Assertions.*;
 
 import uy.edu.ort.batallanaval.modelo.*;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 public class BatallaTest {
@@ -23,9 +24,7 @@ public class BatallaTest {
         // Verificar datos de la batalla
         assertEquals("Bahia del Trueno", batalla.getLugar());
 
-        assertEquals(
-                EstadoBatalla.EN_PREPARACION,
-                batalla.getEstado());
+        assertInstanceOf(EstadoPreparacion.class, batalla.getEstado());
 
         // Verificar dimensiones de los oceanos
         assertEquals(8, batalla.getOceanoHumano().getAncho());

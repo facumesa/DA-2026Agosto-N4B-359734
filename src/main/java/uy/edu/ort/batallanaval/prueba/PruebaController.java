@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.server.ResponseStatusException;
 
@@ -122,6 +123,8 @@ public class PruebaController {
         respuesta.put("celdas", celdas);
         respuesta.put("celdasMaquina", celdasMaquina);
         respuesta.put("barcos", barcos);
+        respuesta.put("estado",
+        batalla.getEstado().getClass().getSimpleName());
 
         return respuesta;
     }
@@ -172,6 +175,26 @@ public class PruebaController {
             throw new ResponseStatusException(
                     HttpStatus.BAD_REQUEST,
                     "Primero hay que crear una batalla");
+        }
+    }
+
+    @PostMapping("/iniciar-combate")
+    public ResponseEntity<String> iniciarCombate() {
+
+        if (batalla == null) {
+            return ResponseEntity.badRequest()
+                    .body("Primero debe crear una batalla");
+        }
+
+        try {
+            batalla.iniciarCombate();
+
+            return ResponseEntity.ok(
+                    "¡El combate ha comenzado!");
+
+        } catch (BatallaException e) {
+            return ResponseEntity.badRequest()
+                    .body(e.getMessage());
         }
     }
 }

@@ -35,6 +35,21 @@ public class Flota {
         return true;
     }
 
+    public boolean estaPosicionada() {
+
+    if (barcos.isEmpty()) {
+        return false;
+    }
+
+    for (Barco barco : barcos) {
+        if (!barco.estaPosicionado()) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
     public int getTamanoTotal() {
 
         int total = 0;
