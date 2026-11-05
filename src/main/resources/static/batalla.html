@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Batalla Naval</title>
+  </head>
+
+  <body>
+    <h1>Batalla Naval</h1>
+
+    <h2>Crear nueva batalla</h2>
+
+    <form id="formBatalla">
+      <label>Lugar:</label>
+      <input type="text" name="lugar" value="Atlantico" required />
+
+      <label>Ancho:</label>
+      <input type="number" name="ancho" min="6" max="12" value="8" required />
+
+      <label>Alto:</label>
+      <input type="number" name="alto" min="6" max="12" value="8" required />
+
+      <h3>Barcos</h3>
+
+      <label>Portaaviones (5):</label>
+      <input type="number" name="portaaviones" min="0" max="6" value="0" />
+
+      <label>Acorazados (4):</label>
+      <input type="number" name="acorazados" min="0" max="6" value="0" />
+
+      <label>Cruceros (3):</label>
+      <input type="number" name="cruceros" min="0" max="6" value="2" />
+
+      <label>Submarinos (2):</label>
+      <input type="number" name="submarinos" min="0" max="6" value="0" />
+
+      <label>Destructores (1):</label>
+      <input type="number" name="destructores" min="0" max="6" value="0" />
+
+      <p id="resumenOcupacion"></p>
+
+      <button type="submit">Crear batalla</button>
+    </form>
+
+    <p id="mensaje">Configurá tu batalla.</p>
+
+    <h3>Posicionar barcos</h3>
+
+    <select id="barco"></select>
+
+    <p>Estado: <strong id="estadoBatalla">Sin batalla</strong></p>
+
+    <label>
+      <input type="checkbox" id="horizontal" checked />
+      Horizontal
+    </label>
+
+    <button type="button" id="seleccionarBarco">Confirmar barco</button><br><br>
+
+    
+    <button type="button" id="reiniciarPosiciones">Reiniciar posiciones</button>
+
+    <button type="button" id="librarBatalla">Librar batalla</button>
+
+    <div id="tablero"></div>
+
+    <script type="module">
+      import CommandDispatcher from "./CommandDispatcher.js";
+      import BattleShipBoard from "./BattleShipBoard.js";
+
+
+      const formulario = document.getElementById("formBatalla");
+
+      const view = CommandDispatcher.registerView("BatallaNaval", {
+        urlInicio: "/inicializarVista",
+      });
+
+      const board = new BattleShipBoard(
+        document.getElementById("tablero"),
+        CommandDispatcher,
+        {
+          anchoMaximo: 1000,
+          altoMaximo: 1000,
+          tamanoFuente: 12,
+          tamanoIcono: 28,
+        },
+      );
+
+      view.handler("mostrarMensaje", (parametro) => {
+        document.getElementById("mensaje").textContent = parametro;
+      });
+
+      view.handler("mostrarBarcosDisponibles", (barcos) => {
+        const selector = document.getElementById("barco");
+        selector.innerHTML = "";
+
+        barcos.forEach((nombre, indice) => {
+          if (nombre !== null) {
+            const opcion = document.createElement("option");
+            opcion.value = indice;
+            opcion.textContent = nombre;
+            selector.appendChild(opcion);
+          }
+        });
+
+        document.getElementById("seleccionarBarco").disabled =
+          selector.options.length === 0;
+      });
+
+      formulario.addEventListener("submit", (event) => {
+        event.preventDefault();
+
+        if (!actualizarOcupacion()) {
+          document.getElementById("mensaje").textContent =
+            "La flota debe ocupar menos del 25% del océano.";
+          return;
+        }
+
+        const datos = Object.fromEntries(new FormData(formulario));
+
+        CommandDispatcher.submit("/crearBatalla", datos);
+      });
+
+      document.getElementById("librarBatalla").addEventListener("click", () => {
+        CommandDispatcher.submit("/librarBatalla", {});
+      });
+
+      view.handler("estadoActual", (estado) => {
+        document.getElementById("estadoBatalla").textContent = estado;
+
+        const enCombate = estado === "EstadoCombate";
+
+        document.getElementById("barco").disabled = enCombate;
+        document.getElementById("horizontal").disabled = enCombate;
+        document.getElementById("seleccionarBarco").disabled = enCombate;
+        document.getElementById("reiniciarPosiciones").disabled = enCombate;
+        document.getElementById("librarBatalla").disabled = enCombate;
+      });
+
+      CommandDispatcher.startView(view);
+
+      document
+        .getElementById("seleccionarBarco")
+        .addEventListener("click", () => {
+          CommandDispatcher.submit("/seleccionarBarco", {
+            indice: document.getElementById("barco").value,
+            horizontal: document.getElementById("horizontal").checked,
+          });
+        });
+
+      document
+        .getElementById("reiniciarPosiciones")
+        .addEventListener("click", () => {
+          CommandDispatcher.submit("/reiniciarPosiciones", {});
+        });
+
+      //FUNCIONES AUXILIARES
+      function actualizarOcupacion() {
+        const datos = Object.fromEntries(new FormData(formulario));
+
+        const ancho = Number(datos.ancho);
+        const alto = Number(datos.alto);
+
+        const ocupadas =
+          Number(datos.portaaviones) * 5 +
+          Number(datos.acorazados) * 4 +
+          Number(datos.cruceros) * 3 +
+          Number(datos.submarinos) * 2 +
+          Number(datos.destructores);
+
+        const superficie = ancho * alto;
+
+        const porcentaje = superficie > 0 ? (ocupadas / superficie) * 100 : 0;
+
+        document.getElementById("resumenOcupacion").textContent =
+          "Ocupación: " +
+          ocupadas +
+          " de " +
+          superficie +
+          " celdas (" +
+          porcentaje.toFixed(1) +
+          "%). Debe ser menor al 25%.";
+
+        return superficie > 0 && ocupadas / superficie < 0.25;
+      }
+
+      formulario.addEventListener("input", actualizarOcupacion);
+
+      actualizarOcupacion();
+    </script>
+  </body>
+</html>

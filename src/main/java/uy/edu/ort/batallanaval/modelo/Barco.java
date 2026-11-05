@@ -25,6 +25,10 @@ public class Barco {
         return tipo.getTamano();
     }
 
+    public List<Celda> getCeldas() {
+    return new ArrayList<>(celdas);
+}
+
     public void agregarCelda(Celda celda) {
         celdas.add(celda);
     }

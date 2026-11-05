@@ -62,6 +62,18 @@ public class Batalla {
         estado.iniciarCombate();
     }
 
+    public void librarBatalla() throws BatallaException {
+
+    if (!getFlotaHumana().estaPosicionada()) {
+        throw new BatallaException(
+                "Primero debés posicionar todos tus barcos"
+        );
+    }
+
+    posicionarFlotaMaquina();
+    iniciarCombate();
+}
+
     // OPERACIONES INTERNAS: EJECUTAN LA LOGICA
 
     public boolean ejecutarPosicionarBarcoHumano(

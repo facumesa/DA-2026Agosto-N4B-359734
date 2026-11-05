@@ -3,6 +3,8 @@ package uy.edu.ort.batallanaval.modelo;
 import java.util.ArrayList;
 import java.util.List;
 
+import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
+
 public class Flota {
 
     private List<Barco> barcos;
@@ -37,18 +39,18 @@ public class Flota {
 
     public boolean estaPosicionada() {
 
-    if (barcos.isEmpty()) {
-        return false;
-    }
-
-    for (Barco barco : barcos) {
-        if (!barco.estaPosicionado()) {
+        if (barcos.isEmpty()) {
             return false;
         }
-    }
 
-    return true;
-}
+        for (Barco barco : barcos) {
+            if (!barco.estaPosicionado()) {
+                return false;
+            }
+        }
+
+        return true;
+    }
 
     public int getTamanoTotal() {
 
@@ -77,6 +79,48 @@ public class Flota {
 
     public List<Barco> getBarcos() {
         return new ArrayList<>(barcos);
+    }
+
+    public List<String> getDescripcionBarcos() {
+
+        List<String> descripciones = new ArrayList<>();
+
+        for (Barco barco : barcos) {
+            descripciones.add(
+                    barco.getTipo().getNombre()
+                            + " (" + barco.getTamano() + " celdas)");
+        }
+
+        return descripciones;
+    }
+
+    public Barco obtenerBarco(int indice) throws BatallaException {
+
+        if (indice < 0 || indice >= barcos.size()) {
+            throw new BatallaException("Barco inválido");
+        }
+
+        return barcos.get(indice);
+    }
+
+    public List<String> getBarcosDisponibles() {
+
+        List<String> disponibles = new ArrayList<>();
+
+        for (int i = 0; i < barcos.size(); i++) {
+
+            Barco barco = barcos.get(i);
+
+            if (barco.estaPosicionado()) {
+                disponibles.add(null);
+            } else {
+                disponibles.add(
+                        barco.getTipo().getNombre()
+                                + " (" + barco.getTamano() + " celdas)");
+            }
+        }
+
+        return disponibles;
     }
 
 }
