@@ -48,8 +48,7 @@ public void iniciarCombate() throws BatallaException {
                 "La flota de la máquina no está completamente posicionada");
     }
 
-    getBatalla().cambiarEstado(
-            new EstadoCombate(getBatalla()));
+    getBatalla().cambiarEstado(new EstadoCombate(getBatalla()));
 }
 
 }

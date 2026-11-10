@@ -8,39 +8,41 @@
   <body>
     <h1>Batalla Naval</h1>
 
-    <h2>Crear nueva batalla</h2>
+    <div id="seccionConfiguracion">
+      <h2>Crear nueva batalla</h2>
 
-    <form id="formBatalla">
-      <label>Lugar:</label>
-      <input type="text" name="lugar" value="Atlantico" required />
+      <form id="formBatalla">
+        <label>Lugar:</label>
+        <input type="text" name="lugar" value="Atlantico" />
 
-      <label>Ancho:</label>
-      <input type="number" name="ancho" min="6" max="12" value="8" required />
+        <label>Ancho:</label>
+        <input type="number" name="ancho" min="6" max="12" value="8" required />
 
-      <label>Alto:</label>
-      <input type="number" name="alto" min="6" max="12" value="8" required />
+        <label>Alto:</label>
+        <input type="number" name="alto" min="6" max="12" value="8" required />
 
-      <h3>Barcos</h3>
+        <h3>Barcos</h3>
 
-      <label>Portaaviones (5):</label>
-      <input type="number" name="portaaviones" min="0" max="6" value="0" />
+        <label>Portaaviones (5):</label>
+        <input type="number" name="portaaviones" min="0" max="6" value="0" />
 
-      <label>Acorazados (4):</label>
-      <input type="number" name="acorazados" min="0" max="6" value="0" />
+        <label>Acorazados (4):</label>
+        <input type="number" name="acorazados" min="0" max="6" value="0" />
 
-      <label>Cruceros (3):</label>
-      <input type="number" name="cruceros" min="0" max="6" value="2" />
+        <label>Cruceros (3):</label>
+        <input type="number" name="cruceros" min="0" max="6" value="2" />
 
-      <label>Submarinos (2):</label>
-      <input type="number" name="submarinos" min="0" max="6" value="0" />
+        <label>Submarinos (2):</label>
+        <input type="number" name="submarinos" min="0" max="6" value="0" />
 
-      <label>Destructores (1):</label>
-      <input type="number" name="destructores" min="0" max="6" value="0" />
+        <label>Destructores (1):</label>
+        <input type="number" name="destructores" min="0" max="6" value="0" />
 
-      <p id="resumenOcupacion"></p>
+        <p id="resumenOcupacion"></p>
 
-      <button type="submit">Crear batalla</button>
-    </form>
+        <button type="submit">Crear batalla</button>
+      </form>
+    </div>
 
     <p id="mensaje">Configurá tu batalla.</p>
 
@@ -55,9 +57,9 @@
       Horizontal
     </label>
 
-    <button type="button" id="seleccionarBarco">Confirmar barco</button><br><br>
+    <button type="button" id="seleccionarBarco">Confirmar barco</button
+    ><br /><br />
 
-    
     <button type="button" id="reiniciarPosiciones">Reiniciar posiciones</button>
 
     <button type="button" id="librarBatalla">Librar batalla</button>
@@ -68,11 +70,10 @@
       import CommandDispatcher from "./CommandDispatcher.js";
       import BattleShipBoard from "./BattleShipBoard.js";
 
-
       const formulario = document.getElementById("formBatalla");
 
       const view = CommandDispatcher.registerView("BatallaNaval", {
-        urlInicio: "/inicializarVista",
+        urlInicio: "/preparacion/iniciar",
       });
 
       const board = new BattleShipBoard(
@@ -90,6 +91,10 @@
         document.getElementById("mensaje").textContent = parametro;
       });
 
+      view.handler("navegar", (url) => {
+        window.location.href = url;
+      });
+
       view.handler("mostrarBarcosDisponibles", (barcos) => {
         const selector = document.getElementById("barco");
         selector.innerHTML = "";
@@ -105,6 +110,10 @@
 
         document.getElementById("seleccionarBarco").disabled =
           selector.options.length === 0;
+      });
+
+      view.handler("mostrarConfiguracion", (mostrar) => {
+        document.getElementById("seccionConfiguracion").hidden = !mostrar;
       });
 
       formulario.addEventListener("submit", (event) => {

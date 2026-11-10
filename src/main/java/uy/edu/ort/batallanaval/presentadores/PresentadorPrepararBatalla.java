@@ -4,23 +4,23 @@ package uy.edu.ort.batallanaval.presentadores;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.context.annotation.SessionScope;
+import jakarta.servlet.http.HttpSession;
 
 import uy.edu.ort.batallanaval.modelo.Barco;
 import uy.edu.ort.batallanaval.modelo.Batalla;
 import uy.edu.ort.batallanaval.modelo.Configuracion;
-import uy.edu.ort.batallanaval.modelo.DetalleConfiguracion;
 import uy.edu.ort.batallanaval.modelo.Fachada;
-import uy.edu.ort.batallanaval.modelo.Tipo;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 @RestController
 @SessionScope
-public class PresentadorBatalla {
+public class PresentadorPrepararBatalla {
 
     private final Fachada fachada;
 
-    public PresentadorBatalla(Fachada fachada) {
+    public PresentadorPrepararBatalla(Fachada fachada) {
         this.fachada = fachada;
     }
 
@@ -30,69 +30,55 @@ public class PresentadorBatalla {
 
     // ENDPOINTS
 
-    @PostMapping("/inicializarVista")
-    public Commands inicializarVista() {
+    @PostMapping("/preparacion/iniciar")
+    public Commands iniciarCU(
+            @SessionAttribute(name = "lugarBatalla", required = false) String lugar) {
 
-        return Commands.create(inicializarTablero());
+        if (lugar == null) {
+            batalla = null;
+            barcoSeleccionado = null;
+
+            return Commands.create(inicializarTablero(), mostrarConfiguracion());
+        }
+
+        batalla = fachada.buscarBatalla(lugar);
+        barcoSeleccionado = null;
+
+        if (batalla == null) {
+            return Commands.create(mensaje("No se encontró la batalla"));
+        }
+
+        Commands comandos = Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(),
+                mostrarConfiguracion());
+
+        comandos.getCommands().addAll(ComandosTablero.mostrarFlotaPropia(batalla.getFlotaHumana()).getCommands());
+
+        return comandos;
     }
 
     @PostMapping("/crearBatalla")
-    public Commands crearBatalla(
-            @RequestParam String lugar,
-            @RequestParam int ancho,
-            @RequestParam int alto,
-            @RequestParam int portaaviones,
-            @RequestParam int acorazados,
-            @RequestParam int cruceros,
-            @RequestParam int submarinos,
-            @RequestParam int destructores)
-            throws BatallaException {
+    public Commands crearBatalla(@RequestParam String lugar, @RequestParam int ancho, @RequestParam int alto,
+            @RequestParam int portaaviones, @RequestParam int acorazados, @RequestParam int cruceros,
+            @RequestParam int submarinos, @RequestParam int destructores, HttpSession sesion) throws BatallaException {
 
-        Configuracion configuracion = new Configuracion();
+        Configuracion configuracion = new Configuracion(portaaviones, acorazados, cruceros, submarinos, destructores);
 
-        configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                        new Tipo("Portaaviones", 5), portaaviones));
-
-        configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                        new Tipo("Acorazado", 4), acorazados));
-
-        configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                        new Tipo("Crucero", 3), cruceros));
-
-        configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                        new Tipo("Submarino", 2), submarinos));
-
-        configuracion.agregarDetalle(
-                new DetalleConfiguracion(
-                        new Tipo("Destructor", 1), destructores));
-
-        fachada.crearBatalla(lugar, ancho, alto, configuracion);
-
-        batalla = fachada.buscarBatalla(lugar);
+        batalla = fachada.crearBatalla(lugar, ancho, alto, configuracion);
+        sesion.setAttribute("lugarBatalla", batalla.getLugar());
 
         barcoSeleccionado = null;
         horizontal = true;
 
-        return Commands.create(
-                inicializarTablero(),
-                barcosDisponibles(),
-                estadoActual(),
+        return Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(), mostrarConfiguracion(),
                 mensaje("Batalla creada: " + batalla.getLugar()));
     }
 
     @PostMapping("/seleccionarBarco")
-    public Commands seleccionarBarco(
-            @RequestParam int indice,
-            @RequestParam boolean horizontal)
+    public Commands seleccionarBarco(@RequestParam int indice, @RequestParam boolean horizontal)
             throws BatallaException {
 
         if (batalla == null) {
-            return Commands.create(
-                    mensaje("Primero creá una batalla"));
+            return Commands.create(mensaje("Primero creá una batalla"));
         }
 
         barcoSeleccionado = batalla.getFlotaHumana().obtenerBarco(indice);
@@ -119,11 +105,7 @@ public class PresentadorBatalla {
                     mensaje("Primero seleccioná un barco"));
         }
 
-        batalla.posicionarBarcoHumano(
-                barcoSeleccionado,
-                coordenadaHorizontal,
-                coordenadaVertical,
-                horizontal);
+        batalla.posicionarBarcoHumano(barcoSeleccionado, coordenadaHorizontal, coordenadaVertical, horizontal);
 
         Commands comandos = ComandosTablero.mostrarBarco(barcoSeleccionado);
 
@@ -161,20 +143,6 @@ public class PresentadorBatalla {
                 mensaje("Posiciones reiniciadas"));
     }
 
-    @PostMapping("/librarBatalla")
-    public Commands librarBatalla() throws BatallaException {
-
-        if (batalla == null) {
-            return Commands.create(mensaje("Primero creá una batalla"));
-        }
-
-        batalla.librarBatalla();
-
-        return Commands.create(
-                estadoActual(),
-                mensaje("La máquina posicionó su flota. ¡Comenzó el combate!"));
-    }
-
     private Command mensaje(String texto) {
 
         return new Command("mostrarMensaje", texto);
@@ -210,5 +178,12 @@ public class PresentadorBatalla {
         return new Command(
                 "estadoActual",
                 batalla.getEstado().getClass().getSimpleName());
+    }
+
+    private Command mostrarConfiguracion() {
+
+        return new Command(
+                "mostrarConfiguracion",
+                batalla == null);
     }
 }

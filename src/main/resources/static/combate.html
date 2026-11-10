@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Librar batalla</title>
+  </head>
+  <body>
+    <h1>Librar batalla</h1>
+
+    <p>Estado: <strong id="estadoBatalla"></strong></p>
+
+    <div id="tablero"></div>
+
+    <a href="/sala-operaciones.html">Volver a la Sala de operaciones</a>
+
+    <script type="module">
+      import { CommandDispatcher } from "./CommandDispatcher.js";
+      import BattleShipBoard from "./BattleShipBoard.js";
+
+      const view = CommandDispatcher.registerView("Combate", {
+        urlInicio: "/combate/iniciar",
+      });
+
+      const board = new BattleShipBoard(
+        document.getElementById("tablero"),
+        CommandDispatcher,
+        {
+          anchoMaximo: 1000,
+          altoMaximo: 1000,
+          tamanoFuente: 12,
+          tamanoIcono: 28,
+        },
+      );
+
+      view.handler("estadoActual", (estado) => {
+        document.getElementById("estadoBatalla").textContent = estado;
+      });
+
+      CommandDispatcher.startView(view);
+    </script>
+  </body>
+</html>

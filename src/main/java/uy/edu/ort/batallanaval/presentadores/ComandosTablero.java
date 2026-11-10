@@ -46,4 +46,20 @@ public class ComandosTablero {
 
     return comandos;
 }
+
+public static Commands mostrarFlotaPropia(Flota flota) {
+
+    Commands comandos = Commands.create();
+
+    for (Barco barco : flota.getBarcos()) {
+
+        if (barco.estaPosicionado()) {
+            comandos.getCommands().addAll(
+                    mostrarBarco(barco).getCommands()
+            );
+        }
+    }
+
+    return comandos;
+}
 }

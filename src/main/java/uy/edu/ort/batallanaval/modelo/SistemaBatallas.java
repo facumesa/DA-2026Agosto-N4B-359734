@@ -9,7 +9,7 @@ public class SistemaBatallas {
 
     private List<Batalla> batallas = new ArrayList<>();
 
-    public void crearBatalla(String lugar, int ancho, int alto,
+    public Batalla crearBatalla(String lugar, int ancho, int alto,
             Configuracion configuracion) throws BatallaException {
 
         if (lugar == null || lugar.isBlank()) {
@@ -24,6 +24,8 @@ public class SistemaBatallas {
         Batalla batalla = new Batalla(lugar, ancho, alto, configuracion);
 
         batallas.add(batalla);
+
+        return batalla;
     }
 
     public Batalla buscarBatalla(String lugar) {
@@ -40,6 +42,10 @@ public class SistemaBatallas {
 
     public List<Batalla> getBatallas() {
         return new ArrayList<>(batallas);
+    }
+
+    public int cantidadBatallas() {
+        return batallas.size();
     }
 
     private String generarLugarAleatorio() {

@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Sala de operaciones</title>
+  </head>
+  <body>
+    <h1>Sala de operaciones</h1>
+
+    <p>
+      Total de batallas:
+      <strong id="cantidadBatallas">0</strong>
+    </p>
+
+    <button type="button" id="nuevaBatalla">Nueva batalla</button>
+
+    <h2>Batallas registradas</h2>
+
+    <table border="1" cellpadding="8">
+      <thead>
+        <tr>
+          <th>Lugar</th>
+          <th>Dimensiones</th>
+          <th>Estado</th>
+          <th>Integridad propia</th>
+          <th>Integridad enemiga</th>
+          <th>Acción</th>
+        </tr>
+      </thead>
+      <tbody id="listaBatallas"></tbody>
+    </table>
+
+    <script type="module">
+      import { CommandDispatcher } from "./CommandDispatcher.js";
+
+      const view = CommandDispatcher.registerView("SalaOperaciones", {
+        urlInicio: "/sala/iniciar",
+      });
+
+      view.handler("listaBatallas", (batallas) => {
+        const tabla = document.getElementById("listaBatallas");
+        tabla.innerHTML = "";
+
+        batallas.forEach((batalla) => {
+          const fila = document.createElement("tr");
+
+          const datos = [
+            batalla.lugar,
+            batalla.ancho + " x " + batalla.alto,
+            batalla.estado,
+            batalla.partesSanasPropias + "/" + batalla.tamanoTotalPropio,
+            batalla.partesSanasEnemigas + "/" + batalla.tamanoTotalEnemigo,
+          ];
+
+          datos.forEach((dato) => {
+            const celda = document.createElement("td");
+            celda.textContent = dato;
+            fila.appendChild(celda);
+          });
+
+          const celdaAccion = document.createElement("td");
+          const boton = document.createElement("button");
+
+          boton.textContent = "Entrar";
+
+          boton.addEventListener("click", () => {
+            CommandDispatcher.submit("/sala/entrar", {
+              lugar: batalla.lugar,
+            });
+          });
+
+          celdaAccion.appendChild(boton);
+          fila.appendChild(celdaAccion);
+
+          tabla.appendChild(fila);
+        });
+      });
+
+      view.handler("navegar", (url) => {
+        window.location.href = url;
+      });
+
+      view.handler("mostrarMensaje", (texto) => {
+        alert(texto);
+      });
+
+      view.handler("cantidadBatallas", (cantidad) => {
+        document.getElementById("cantidadBatallas").textContent = cantidad;
+      });
+
+      document.getElementById("nuevaBatalla").addEventListener("click", () => {
+        CommandDispatcher.submit("/sala/nueva", {});
+      });
+
+      CommandDispatcher.startView(view);
+    </script>
+  </body>
+</html>

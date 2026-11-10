@@ -64,15 +64,15 @@ public class Batalla {
 
     public void librarBatalla() throws BatallaException {
 
-    if (!getFlotaHumana().estaPosicionada()) {
-        throw new BatallaException(
-                "Primero debés posicionar todos tus barcos"
-        );
-    }
+        if (!getFlotaHumana().estaPosicionada()) {
+            throw new BatallaException(
+                    "Primero debés posicionar todos tus barcos"
+            );
+        }
 
     posicionarFlotaMaquina();
     iniciarCombate();
-}
+    }
 
     // OPERACIONES INTERNAS: EJECUTAN LA LOGICA
 

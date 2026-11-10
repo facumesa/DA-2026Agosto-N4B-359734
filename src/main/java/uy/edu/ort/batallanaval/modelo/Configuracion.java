@@ -12,6 +12,31 @@ public class Configuracion {
         detalles = new ArrayList<>();
     }
 
+    public Configuracion(
+            int portaaviones,
+            int acorazados,
+            int cruceros,
+            int submarinos,
+            int destructores) throws BatallaException {
+
+        this();
+
+        agregarDetalle(new DetalleConfiguracion(
+                new Tipo("Portaaviones", 5), portaaviones));
+
+        agregarDetalle(new DetalleConfiguracion(
+                new Tipo("Acorazado", 4), acorazados));
+
+        agregarDetalle(new DetalleConfiguracion(
+                new Tipo("Crucero", 3), cruceros));
+
+        agregarDetalle(new DetalleConfiguracion(
+                new Tipo("Submarino", 2), submarinos));
+
+        agregarDetalle(new DetalleConfiguracion(
+                new Tipo("Destructor", 1), destructores));
+    }
+
     public void agregarDetalle(DetalleConfiguracion detalle)
             throws BatallaException {
 

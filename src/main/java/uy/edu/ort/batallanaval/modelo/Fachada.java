@@ -21,10 +21,10 @@ public class Fachada {
         return instancia;
     }
 
-    public void crearBatalla(String lugar, int ancho, int alto,
-                             Configuracion configuracion) throws BatallaException {
+    public Batalla crearBatalla(String lugar, int ancho, int alto,
+            Configuracion configuracion) throws BatallaException {
 
-        sistemaBatallas.crearBatalla(lugar, ancho, alto, configuracion);
+        return sistemaBatallas.crearBatalla(lugar, ancho, alto, configuracion);
     }
 
     public Batalla buscarBatalla(String lugar) {
@@ -33,5 +33,9 @@ public class Fachada {
 
     public List<Batalla> getBatallas() {
         return sistemaBatallas.getBatallas();
+    }
+
+    public int cantidadBatallas() {
+        return sistemaBatallas.cantidadBatallas();
     }
 }
