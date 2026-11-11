@@ -8,6 +8,7 @@
     <h1>Librar batalla</h1>
 
     <p>Estado: <strong id="estadoBatalla"></strong></p>
+    <p>Ronda: <strong id="mensaje"></strong></p>
 
     <div id="tablero"></div>
 
@@ -35,6 +36,10 @@
       view.handler("estadoActual", (estado) => {
         document.getElementById("estadoBatalla").textContent = estado;
       });
+
+      view.handler("mostrarMensaje", (mensaje) => {
+        document.getElementById("mensaje").textContent = mensaje;
+      })
 
       CommandDispatcher.startView(view);
     </script>

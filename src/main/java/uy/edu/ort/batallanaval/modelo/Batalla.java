@@ -4,7 +4,11 @@ package uy.edu.ort.batallanaval.modelo;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
 import uy.edu.ort.batallanaval.modelo.estados.EstadoBatalla;
-import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoGanada;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoPerdida;
+
+import java.util.ArrayList;
+import java.util.List;
 
 public class Batalla {
 
@@ -12,11 +16,13 @@ public class Batalla {
     private EstadoBatalla estado;
     private JugadorHumano humano;
     private JugadorMaquina maquina;
+    private List<Ronda> rondas;
 
     public Batalla(String lugar, int ancho, int alto,
             Configuracion configuracion) throws BatallaException {
 
         this.lugar = lugar;
+        this.rondas = new ArrayList<>();
 
         validar(ancho, alto, configuracion);
 
@@ -53,7 +59,7 @@ public class Batalla {
     }
 
     public void cambiarEstado(EstadoBatalla nuevoEstado) {
-        
+
         estado = nuevoEstado;
     }
 
@@ -62,19 +68,96 @@ public class Batalla {
         estado.iniciarCombate();
     }
 
+    public synchronized Ronda jugarRonda(int x, int y)
+            throws BatallaException {
+
+        return estado.jugarRonda(x, y);
+    }
+
     public void librarBatalla() throws BatallaException {
 
         if (!getFlotaHumana().estaPosicionada()) {
             throw new BatallaException(
-                    "Primero debés posicionar todos tus barcos"
-            );
+                    "Primero debés posicionar todos tus barcos");
         }
 
-    posicionarFlotaMaquina();
-    iniciarCombate();
+        posicionarFlotaMaquina();
+        iniciarCombate();
+    }
+
+    public void agregarRonda(Ronda ronda) throws BatallaException {
+        if (ronda == null) {
+            throw new BatallaException("La ronda no puede ser nula");
+        }
+
+        if (ronda.getNumero() != rondas.size() + 1) {
+            throw new BatallaException("El número de ronda no es válido");
+        }
+
+        rondas.add(ronda);
+    }
+
+    public void configurarTactica(Tactica tactica) throws BatallaException {
+        maquina.setTactica(tactica);
+    }
+
+    public List<Ronda> getRondas() {
+        return new ArrayList<>(rondas);
+    }
+
+    public int getCantidadRondas() {
+        return rondas.size();
     }
 
     // OPERACIONES INTERNAS: EJECUTAN LA LOGICA
+
+    public Ronda ejecutarRondaCombate(int x, int y)
+            throws BatallaException {
+
+        Oceano oceanoMaquina = maquina.getOceano();
+        Oceano oceanoHumano = humano.getOceano();
+
+        Celda objetivoHumano = oceanoMaquina.obtenerCelda(x, y);
+
+        if (objetivoHumano == null) {
+            throw new BatallaException("El disparo está fuera del océano");
+        }
+
+        if (objetivoHumano.fueDisparada()) {
+            throw new BatallaException("Ya se disparó a esa celda");
+        }
+
+        Disparo disparoHumano = humano.disparar(oceanoMaquina, objetivoHumano);
+
+        Ronda ronda = new Ronda(rondas.size() + 1, disparoHumano);
+
+        if (maquina.getFlota().estaHundida()) {
+
+            agregarRonda(ronda);
+            cambiarEstado(new EstadoGanada(this));
+
+            return ronda;
+        }
+
+        Celda objetivoMaquina = maquina.elegirCeldaParaDisparar(oceanoHumano);
+
+        if (objetivoMaquina == null) {
+            throw new BatallaException(
+                    "La máquina no tiene celdas disponibles");
+        }
+
+        Disparo disparoMaquina = maquina.disparar(oceanoHumano, objetivoMaquina);
+
+        ronda.registrarDisparoMaquina(disparoMaquina);
+
+        agregarRonda(ronda);
+
+        if (humano.getFlota().estaHundida()) {
+            cambiarEstado(new EstadoPerdida(this));
+        }
+
+        return ronda;
+    }
 
     public boolean ejecutarPosicionarBarcoHumano(
             Barco barco, int x, int y, boolean horizontal)

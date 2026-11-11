@@ -21,6 +21,16 @@ public class Flota {
         return barcos.size();
     }
 
+    public int getCantidadBarcosHundidos() {
+        int cantidad = 0;
+        for (Barco barco : barcos) {
+            if (barco.estaHundido()) {
+                cantidad++;
+            }
+        }
+        return cantidad;
+    }
+
     public boolean estaHundida() {
 
         if (barcos.isEmpty()) {

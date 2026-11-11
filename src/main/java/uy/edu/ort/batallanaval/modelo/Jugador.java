@@ -14,6 +14,9 @@ public abstract class Jugador {
         validar();
     }
 
+    public abstract Disparo disparar(Oceano oceanoRival, Celda objetivo)
+            throws BatallaException;
+
     public Oceano getOceano() {
         return oceano;
     }
@@ -24,16 +27,14 @@ public abstract class Jugador {
 
     public void validar() throws BatallaException {
 
-    if (oceano == null) {
-        throw new BatallaException(
-            "El jugador debe tener un océano"
-        );
-    }
+        if (oceano == null) {
+            throw new BatallaException(
+                    "El jugador debe tener un océano");
+        }
 
-    if (flota == null) {
-        throw new BatallaException(
-            "El jugador debe tener una flota"
-        );
+        if (flota == null) {
+            throw new BatallaException(
+                    "El jugador debe tener una flota");
+        }
     }
-}
 }

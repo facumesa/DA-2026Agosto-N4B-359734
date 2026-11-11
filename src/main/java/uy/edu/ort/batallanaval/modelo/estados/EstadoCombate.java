@@ -3,6 +3,7 @@ package uy.edu.ort.batallanaval.modelo.estados;
 
 import uy.edu.ort.batallanaval.modelo.Barco;
 import uy.edu.ort.batallanaval.modelo.Batalla;
+import uy.edu.ort.batallanaval.modelo.Ronda;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 public class EstadoCombate extends EstadoBatalla {
@@ -39,5 +40,11 @@ public class EstadoCombate extends EstadoBatalla {
 
         throw new BatallaException(
                 "La batalla ya está en combate");
+    }
+
+    @Override
+    public Ronda jugarRonda(int x, int y) throws BatallaException {
+
+        return getBatalla().ejecutarRondaCombate(x, y);
     }
 }

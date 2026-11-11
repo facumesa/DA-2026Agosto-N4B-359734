@@ -60,6 +60,8 @@ public class DatosPrueba {
 
         Fachada fachada = Fachada.getInstancia();
 
+        System.out.println("=== BATALLAS CARGADAS ===");
+
         System.out.println("Cantidad de batallas: "
                 + fachada.getBatallas().size());
 
@@ -70,5 +72,6 @@ public class DatosPrueba {
                     batalla.getEstado().getClass().getSimpleName()
             );
         }
+
     }
 }

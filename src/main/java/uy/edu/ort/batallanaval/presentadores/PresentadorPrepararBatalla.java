@@ -12,6 +12,10 @@ import uy.edu.ort.batallanaval.modelo.Barco;
 import uy.edu.ort.batallanaval.modelo.Batalla;
 import uy.edu.ort.batallanaval.modelo.Configuracion;
 import uy.edu.ort.batallanaval.modelo.Fachada;
+import uy.edu.ort.batallanaval.modelo.Tactica;
+import uy.edu.ort.batallanaval.modelo.TacticaCazaAtaque;
+import uy.edu.ort.batallanaval.modelo.TacticaEspiral;
+import uy.edu.ort.batallanaval.modelo.TacticaSecuencial;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 @RestController
@@ -59,11 +63,14 @@ public class PresentadorPrepararBatalla {
     @PostMapping("/crearBatalla")
     public Commands crearBatalla(@RequestParam String lugar, @RequestParam int ancho, @RequestParam int alto,
             @RequestParam int portaaviones, @RequestParam int acorazados, @RequestParam int cruceros,
-            @RequestParam int submarinos, @RequestParam int destructores, HttpSession sesion) throws BatallaException {
+            @RequestParam int submarinos, @RequestParam int destructores, @RequestParam String tactica,
+            HttpSession sesion) throws BatallaException {
 
         Configuracion configuracion = new Configuracion(portaaviones, acorazados, cruceros, submarinos, destructores);
+        Tactica tacticaElegida = crearTactica(tactica);       
 
         batalla = fachada.crearBatalla(lugar, ancho, alto, configuracion);
+        batalla.configurarTactica(tacticaElegida);
         sesion.setAttribute("lugarBatalla", batalla.getLugar());
 
         barcoSeleccionado = null;
@@ -186,4 +193,28 @@ public class PresentadorPrepararBatalla {
                 "mostrarConfiguracion",
                 batalla == null);
     }
+
+    // Funciones auxiliares
+
+    private Tactica crearTactica(String nombre) throws BatallaException {
+
+        if (nombre == null) {
+            throw new BatallaException("Debe seleccionar una táctica");
+        }
+
+        switch (nombre) {
+            case "Secuencial":
+                return new TacticaSecuencial();
+
+            case "Espiral":
+                return new TacticaEspiral();
+
+            case "CazaAtaque":
+                return new TacticaCazaAtaque();
+
+            default:
+                throw new BatallaException("La táctica seleccionada no existe");
+        }
+    }
+
 }

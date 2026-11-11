@@ -2,12 +2,17 @@
 package uy.edu.ort.batallanaval.presentadores;
 
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.context.annotation.SessionScope;
-
 import uy.edu.ort.batallanaval.modelo.Batalla;
+import uy.edu.ort.batallanaval.modelo.Disparo;
 import uy.edu.ort.batallanaval.modelo.Fachada;
+import uy.edu.ort.batallanaval.modelo.ResultadoDisparo;
+import uy.edu.ort.batallanaval.modelo.Ronda;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoGanada;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoPerdida;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 @RestController
@@ -43,6 +48,22 @@ public class PresentadorLibrarBatalla {
                 ComandosTablero.mostrarFlotaPropia(
                         batalla.getFlotaHumana()).getCommands());
 
+        for (Ronda ronda : batalla.getRondas()) {
+            agregarDisparosRonda(comandos, ronda);
+        }
+
+        if (batalla.getCantidadRondas() == 0) {
+            comandos.add(mensaje("Todavía no se realizaron disparos"));
+        } else {
+            Ronda ultima = batalla.getRondas().get(
+                    batalla.getCantidadRondas() - 1);
+
+            comandos.add(mensaje(
+                    mensajeRonda(ultima, batalla)));
+            comandos.add(bajasEnemigas(batalla));
+
+        }
+
         return comandos;
     }
 
@@ -51,19 +72,57 @@ public class PresentadorLibrarBatalla {
             @SessionAttribute(name = "lugarBatalla", required = false) String lugar) throws BatallaException {
 
         if (lugar == null) {
-            return Commands.create(mensaje("Primero creá una batalla"));
+            return Commands.create(
+                    mensaje("Primero creá una batalla"));
         }
 
         Batalla batalla = fachada.buscarBatalla(lugar);
 
         if (batalla == null) {
-            return Commands.create(mensaje("No se encontró la batalla"));
+            return Commands.create(
+                    mensaje("No se encontró la batalla"));
         }
 
         batalla.librarBatalla();
 
         return Commands.create(
                 navegar("/combate.html"));
+    }
+
+    @PostMapping("/combate/clickEnAguasEnemigas")
+    public Commands clickEnAguasEnemigas(
+            @RequestParam int coordenadaVertical,
+            @RequestParam int coordenadaHorizontal,
+            @SessionAttribute(name = "lugarBatalla", required = false) String lugar) throws BatallaException {
+
+        if (lugar == null) {
+            return Commands.create(
+                    mensaje("No hay una batalla seleccionada"));
+        }
+
+        Batalla batalla = fachada.buscarBatalla(lugar);
+
+        if (batalla == null) {
+            return Commands.create(
+                    mensaje("No se encontró la batalla"));
+        }
+
+        Ronda ronda = batalla.jugarRonda(
+                coordenadaHorizontal,
+                coordenadaVertical);
+
+        Commands comandos = Commands.create();
+
+        agregarDisparosRonda(comandos, ronda);
+
+        comandos.add(estadoActual(batalla));
+
+        comandos.add(bajasEnemigas(batalla));
+
+        comandos.add(mensaje(
+                mensajeRonda(ronda, batalla)));
+
+        return comandos;
     }
 
     // COMANDOS
@@ -78,17 +137,101 @@ public class PresentadorLibrarBatalla {
                 batalla.getEstado().getClass().getSimpleName());
     }
 
+    private Command bajasEnemigas(Batalla batalla) {
+
+        int cantidad = batalla.getFlotaMaquina()
+                .getCantidadBarcosHundidos();
+
+        String texto = cantidad == 0
+                ? "Ninguna"
+                : String.valueOf(cantidad);
+
+        return new Command("bajasEnemigas", texto);
+    }
+
     private Command inicializarTablero() {
         return new Command(
                 "inicializar",
                 new InicializarDto(
                         batalla.getOceanoHumano().getAlto(),
                         batalla.getOceanoHumano().getAncho(),
-                        "/clickEnAguasPropias",
-                        "/clickEnAguasEnemigas"));
+                        null,
+                        "/combate/clickEnAguasEnemigas"));
     }
 
     private Command navegar(String url) {
         return new Command("navegar", url);
+    }
+
+    private Command mostrarDisparo(Disparo disparo, String comando) {
+
+        String valor;
+
+        if (disparo.getResultado() == ResultadoDisparo.AGUA) {
+            valor = "agua";
+        } else {
+            valor = "impacto";
+        }
+
+        return new Command(
+                comando,
+                new ValorDto(
+                        disparo.getY(),
+                        disparo.getX(),
+                        valor));
+    }
+
+    private void agregarDisparosRonda(Commands comandos, Ronda ronda) {
+
+        comandos.add(mostrarDisparo(
+                ronda.getDisparoHumano(),
+                "mostrarAguasEnemigas"));
+
+        if (ronda.getDisparoMaquina() != null) {
+            comandos.add(mostrarDisparo(
+                    ronda.getDisparoMaquina(),
+                    "mostrarAguasPropias"));
+        }
+    }
+
+    // MENSAJES
+
+    private String describirDisparo(Disparo disparo) {
+
+        if (disparo.getResultado() == ResultadoDisparo.AGUA) {
+            return "Agua";
+        }
+
+        if (disparo.getResultado() == ResultadoDisparo.IMPACTO) {
+            return "Impacto";
+        }
+
+        if (disparo.getResultado() == ResultadoDisparo.HUNDIDO) {
+            return "¡Barco hundido!";
+        }
+
+        return disparo.getResultado().toString();
+    }
+
+    private String mensajeRonda(Ronda ronda, Batalla batalla) {
+
+        String texto = "Ronda " + ronda.getNumero()
+                + " | Tu disparo: "
+                + describirDisparo(ronda.getDisparoHumano());
+
+        if (ronda.getDisparoMaquina() != null) {
+            texto += " | Disparo máquina: "
+                    + describirDisparo(ronda.getDisparoMaquina());
+        }
+
+        if (batalla.getEstado() instanceof EstadoGanada) {
+            texto += " | ¡GANASTE LA BATALLA!";
+        }
+
+        if (batalla.getEstado() instanceof EstadoPerdida) {
+            texto += " | ¡PERDISTE LA BATALLA!";
+        }
+
+        return texto;
     }
 }
