@@ -16,8 +16,8 @@ public class TacticaEspiral extends Tactica {
         }
 
         // Derecha, abajo, izquierda, arriba
-        int[] dx = {1, 0, -1, 0};
-        int[] dy = {0, 1, 0, -1};
+        int[] dx = { 1, 0, -1, 0 };
+        int[] dy = { 0, 1, 0, -1 };
 
         int longitud = 1;
         int direccion = 0;
@@ -47,4 +47,15 @@ public class TacticaEspiral extends Tactica {
 
         return null;
     }
+
+    @Override
+    public String getNombre() {
+        return "Espiral";
+    }
+
+    @Override
+    public Tactica crearNueva() {
+        return new TacticaEspiral();
+    }
+
 }

@@ -74,6 +74,12 @@ public class Batalla {
         return estado.jugarRonda(x, y);
     }
 
+    public boolean revelarFlotaEnemiga() throws BatallaException {
+        return estado.revelarFlotaEnemiga();
+    }
+
+    // FIN OPERACIONES QUE DELEGAN EN EL ESTADO
+
     public void librarBatalla() throws BatallaException {
 
         if (!getFlotaHumana().estaPosicionada()) {
@@ -83,6 +89,25 @@ public class Batalla {
 
         posicionarFlotaMaquina();
         iniciarCombate();
+    }
+
+    public List<Integer> getTamanosBajasEnemigas() {
+
+        List<Integer> tamanos = new ArrayList<>();
+
+        for (Ronda ronda : rondas) {
+
+            Disparo disparo = ronda.getDisparoHumano();
+
+            if (disparo.getResultado() == ResultadoDisparo.HUNDIDO) {
+
+                Barco barco = disparo.getCelda().getBarco();
+
+                tamanos.add(barco.getTamano());
+            }
+        }
+
+        return tamanos;
     }
 
     public void agregarRonda(Ronda ronda) throws BatallaException {

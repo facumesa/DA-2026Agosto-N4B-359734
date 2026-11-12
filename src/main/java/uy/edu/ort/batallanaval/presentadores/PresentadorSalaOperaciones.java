@@ -31,7 +31,10 @@ public class PresentadorSalaOperaciones {
 
         return Commands.create(
                 listaBatallas(),
-                cantidadBatallas());
+                cantidadBatallas(),
+                cantidadGanadas(),
+                cantidadPerdidas(),
+                porcentajeExito());
     }
 
     @PostMapping("/entrar")
@@ -85,4 +88,23 @@ public class PresentadorSalaOperaciones {
                 "cantidadBatallas",
                 fachada.cantidadBatallas());
     }
+
+    private Command cantidadGanadas() {
+        return new Command(
+                "cantidadGanadas",
+                fachada.cantidadGanadas());
+    }
+
+    private Command cantidadPerdidas() {
+        return new Command(
+                "cantidadPerdidas",
+                fachada.cantidadPerdidas());
+    }
+
+    private Command porcentajeExito() {
+        return new Command(
+                "porcentajeExito",
+                fachada.porcentajeExito());
+    }
+
 }

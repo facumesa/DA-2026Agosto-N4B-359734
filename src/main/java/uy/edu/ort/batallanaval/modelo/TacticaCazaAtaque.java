@@ -143,4 +143,15 @@ public class TacticaCazaAtaque extends Tactica {
             impactos.clear();
         }
     }
+
+    @Override
+    public String getNombre() {
+        return "CazaAtaque";
+    }
+
+    @Override
+    public Tactica crearNueva() {
+        return new TacticaCazaAtaque();
+    }
+
 }

@@ -39,4 +39,9 @@ public class EstadoGanada extends EstadoBatalla {
     public void iniciarCombate() throws BatallaException {
         throw new BatallaException("La batalla ya terminó");
     }
+
+    @Override
+    public boolean revelarFlotaEnemiga() throws BatallaException {
+        return false;
+    }
 }

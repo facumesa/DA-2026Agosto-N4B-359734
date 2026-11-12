@@ -13,9 +13,6 @@ import uy.edu.ort.batallanaval.modelo.Batalla;
 import uy.edu.ort.batallanaval.modelo.Configuracion;
 import uy.edu.ort.batallanaval.modelo.Fachada;
 import uy.edu.ort.batallanaval.modelo.Tactica;
-import uy.edu.ort.batallanaval.modelo.TacticaCazaAtaque;
-import uy.edu.ort.batallanaval.modelo.TacticaEspiral;
-import uy.edu.ort.batallanaval.modelo.TacticaSecuencial;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 @RestController
@@ -42,7 +39,7 @@ public class PresentadorPrepararBatalla {
             batalla = null;
             barcoSeleccionado = null;
 
-            return Commands.create(inicializarTablero(), mostrarConfiguracion());
+            return Commands.create(inicializarTablero(), mostrarConfiguracion(), tacticasDisponibles());
         }
 
         batalla = fachada.buscarBatalla(lugar);
@@ -52,8 +49,7 @@ public class PresentadorPrepararBatalla {
             return Commands.create(mensaje("No se encontró la batalla"));
         }
 
-        Commands comandos = Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(),
-                mostrarConfiguracion());
+        Commands comandos = Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(), mostrarConfiguracion(), tacticasDisponibles());
 
         comandos.getCommands().addAll(ComandosTablero.mostrarFlotaPropia(batalla.getFlotaHumana()).getCommands());
 
@@ -66,8 +62,8 @@ public class PresentadorPrepararBatalla {
             @RequestParam int submarinos, @RequestParam int destructores, @RequestParam String tactica,
             HttpSession sesion) throws BatallaException {
 
-        Configuracion configuracion = new Configuracion(portaaviones, acorazados, cruceros, submarinos, destructores);
-        Tactica tacticaElegida = crearTactica(tactica);       
+        Configuracion configuracion = new Configuracion(fachada.getTiposDisponibles(), portaaviones, acorazados, cruceros, submarinos, destructores);
+        Tactica tacticaElegida = fachada.crearTactica(tactica);
 
         batalla = fachada.crearBatalla(lugar, ancho, alto, configuracion);
         batalla.configurarTactica(tacticaElegida);
@@ -194,27 +190,10 @@ public class PresentadorPrepararBatalla {
                 batalla == null);
     }
 
-    // Funciones auxiliares
-
-    private Tactica crearTactica(String nombre) throws BatallaException {
-
-        if (nombre == null) {
-            throw new BatallaException("Debe seleccionar una táctica");
-        }
-
-        switch (nombre) {
-            case "Secuencial":
-                return new TacticaSecuencial();
-
-            case "Espiral":
-                return new TacticaEspiral();
-
-            case "CazaAtaque":
-                return new TacticaCazaAtaque();
-
-            default:
-                throw new BatallaException("La táctica seleccionada no existe");
-        }
+    private Command tacticasDisponibles() {
+        return new Command(
+                "tacticasDisponibles",
+                fachada.getNombresTacticas());
     }
 
 }

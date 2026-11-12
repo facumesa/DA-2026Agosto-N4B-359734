@@ -38,4 +38,41 @@ public class Fachada {
     public int cantidadBatallas() {
         return sistemaBatallas.cantidadBatallas();
     }
+
+    public int cantidadGanadas() {
+        return sistemaBatallas.cantidadGanadas();
+    }
+
+    public int cantidadPerdidas() {
+        return sistemaBatallas.cantidadPerdidas();
+    }
+
+    public double porcentajeExito() {
+        return sistemaBatallas.porcentajeExito();
+    }
+
+    public List<String> getNombresTacticas() {
+        return sistemaBatallas.getNombresTacticas();
+    }
+
+    public Tactica crearTactica(String nombre) throws BatallaException {
+        return sistemaBatallas.crearTactica(nombre);
+    }
+
+    public void registrarTactica(Tactica tactica) throws BatallaException {
+        sistemaBatallas.registrarTactica(tactica);
+    }
+
+    public void registrarTipo(Tipo tipo) throws BatallaException {
+        sistemaBatallas.registrarTipo(tipo);
+    }
+
+    public Tipo buscarTipo(String nombre) {
+        return sistemaBatallas.buscarTipo(nombre);
+    }
+
+    public List<Tipo> getTiposDisponibles() {
+        return sistemaBatallas.getTiposDisponibles();
+    }
+
 }

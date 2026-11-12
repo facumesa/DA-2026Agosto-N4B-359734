@@ -59,4 +59,9 @@ public class EstadoPreparacion extends EstadoBatalla {
         getBatalla().cambiarEstado(new EstadoCombate(getBatalla()));
     }
 
+    @Override
+    public boolean revelarFlotaEnemiga() throws BatallaException {
+        return false;
+    }
+
 }

@@ -27,4 +27,6 @@ public abstract class EstadoBatalla {
 
     public abstract Ronda jugarRonda(int x, int y) throws BatallaException;
 
+    public abstract boolean revelarFlotaEnemiga() throws BatallaException;
+
 }

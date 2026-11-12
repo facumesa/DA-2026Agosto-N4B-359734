@@ -47,4 +47,9 @@ public class EstadoCombate extends EstadoBatalla {
 
         return getBatalla().ejecutarRondaCombate(x, y);
     }
+
+    @Override
+    public boolean revelarFlotaEnemiga() throws BatallaException {
+        return false;
+    }
 }

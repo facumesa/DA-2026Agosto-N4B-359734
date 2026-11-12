@@ -43,11 +43,10 @@
 
 
       <label for="tactica">Táctica de la máquina</label>
+
       <select id="tactica" name="tactica" required>
-        <option value="Secuencial">Secuencial</option>
-        <option value="Espiral">Espiral</option>
-        <option value="CazaAtaque">Caza y ataque</option>
       </select>
+
 
 
       <button type="submit">Crear batalla</button>
@@ -124,6 +123,24 @@
     view.handler("mostrarConfiguracion", (mostrar) => {
       document.getElementById("seccionConfiguracion").hidden = !mostrar;
     });
+
+
+view.handler("tacticasDisponibles", (tacticas) => {
+
+    const selector = document.getElementById("tactica");
+    selector.innerHTML = "";
+
+    tacticas.forEach((nombre) => {
+
+        const opcion = document.createElement("option");
+
+        opcion.value = nombre;
+        opcion.textContent = nombre;
+
+        selector.appendChild(opcion);
+    });
+});
+
 
     formulario.addEventListener("submit", (event) => {
       event.preventDefault();

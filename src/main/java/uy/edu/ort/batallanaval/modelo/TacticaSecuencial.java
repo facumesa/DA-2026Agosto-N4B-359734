@@ -2,7 +2,7 @@ package uy.edu.ort.batallanaval.modelo;
 
 public class TacticaSecuencial extends Tactica {
 
-    @Override 
+    @Override
     public Celda elegirCelda(Oceano oceano) {
 
         for (int y = 0; y < oceano.getAlto(); y++) {
@@ -18,4 +18,15 @@ public class TacticaSecuencial extends Tactica {
 
         return null;
     }
+
+    @Override
+    public String getNombre() {
+        return "Secuencial";
+    }
+
+    @Override
+    public Tactica crearNueva() {
+        return new TacticaSecuencial();
+    }
+
 }

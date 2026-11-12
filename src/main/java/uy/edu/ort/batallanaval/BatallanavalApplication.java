@@ -9,9 +9,10 @@ import uy.edu.ort.batallanaval.modelo.DatosPrueba;
 public class BatallanavalApplication {
 
 	public static void main(String[] args) {
+		SpringApplication.run(BatallanavalApplication.class, args);
+
 		DatosPrueba.cargar();
 		DatosPrueba.test();
-		SpringApplication.run(BatallanavalApplication.class, args);
 	}
 
 }

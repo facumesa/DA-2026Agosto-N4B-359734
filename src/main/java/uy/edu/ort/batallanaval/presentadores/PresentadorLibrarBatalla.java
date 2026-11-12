@@ -1,6 +1,8 @@
 
 package uy.edu.ort.batallanaval.presentadores;
 
+import java.util.List;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -48,6 +50,10 @@ public class PresentadorLibrarBatalla {
                 ComandosTablero.mostrarFlotaPropia(
                         batalla.getFlotaHumana()).getCommands());
 
+        if (batalla.revelarFlotaEnemiga()) {
+            comandos.getCommands().addAll(ComandosTablero.mostrarFlotaEnemiga(batalla.getFlotaMaquina()).getCommands());
+        }
+
         for (Ronda ronda : batalla.getRondas()) {
             agregarDisparosRonda(comandos, ronda);
         }
@@ -55,13 +61,9 @@ public class PresentadorLibrarBatalla {
         if (batalla.getCantidadRondas() == 0) {
             comandos.add(mensaje("Todavía no se realizaron disparos"));
         } else {
-            Ronda ultima = batalla.getRondas().get(
-                    batalla.getCantidadRondas() - 1);
-
-            comandos.add(mensaje(
-                    mensajeRonda(ultima, batalla)));
+            Ronda ultima = batalla.getRondas().get(batalla.getCantidadRondas() - 1);
+            comandos.add(mensaje(mensajeRonda(ultima, batalla)));
             comandos.add(bajasEnemigas(batalla));
-
         }
 
         return comandos;
@@ -115,6 +117,10 @@ public class PresentadorLibrarBatalla {
 
         agregarDisparosRonda(comandos, ronda);
 
+        if (batalla.revelarFlotaEnemiga()) {
+            comandos.getCommands().addAll(ComandosTablero.mostrarFlotaEnemiga(batalla.getFlotaMaquina()).getCommands());
+        }
+
         comandos.add(estadoActual(batalla));
 
         comandos.add(bajasEnemigas(batalla));
@@ -139,12 +145,21 @@ public class PresentadorLibrarBatalla {
 
     private Command bajasEnemigas(Batalla batalla) {
 
-        int cantidad = batalla.getFlotaMaquina()
-                .getCantidadBarcosHundidos();
+        List<Integer> bajas = batalla.getTamanosBajasEnemigas();
 
-        String texto = cantidad == 0
-                ? "Ninguna"
-                : String.valueOf(cantidad);
+        String texto = "";
+
+        for (Integer tamano : bajas) {
+            if (!texto.isEmpty()) {
+                texto += " ";
+            }
+
+            texto += "{" + tamano + "}";
+        }
+
+        if (texto.isEmpty()) {
+            texto = "Ninguna";
+        }
 
         return new Command("bajasEnemigas", texto);
     }

@@ -18,9 +18,7 @@ public class ComandosTablero {
                     new ValorDto(
                             celda.getY(),
                             celda.getX(),
-                            "barco"
-                    )
-            ));
+                            "barco")));
         }
 
         return comandos;
@@ -28,38 +26,39 @@ public class ComandosTablero {
 
     public static Commands mostrarFlotaEnemiga(Flota flota) {
 
-    Commands comandos = Commands.create();
+        Commands comandos = Commands.create();
 
-    for (Barco barco : flota.getBarcos()) {
-        for (Celda celda : barco.getCeldas()) {
+        for (Barco barco : flota.getBarcos()) {
 
-            comandos.add(new Command(
-                    "mostrarAguasEnemigas",
-                    new ValorDto(
-                            celda.getY(),
-                            celda.getX(),
-                            "barco"
-                    )
-            ));
+            for (Celda celda : barco.getCeldas()) {
+
+                if (!celda.fueDisparada()) {
+
+                    comandos.add(new Command(
+                            "mostrarAguasEnemigas",
+                            new ValorDto(
+                                    celda.getY(),
+                                    celda.getX(),
+                                    "barco")));
+                }
+            }
         }
+
+        return comandos;
     }
 
-    return comandos;
-}
+    public static Commands mostrarFlotaPropia(Flota flota) {
 
-public static Commands mostrarFlotaPropia(Flota flota) {
+        Commands comandos = Commands.create();
 
-    Commands comandos = Commands.create();
+        for (Barco barco : flota.getBarcos()) {
 
-    for (Barco barco : flota.getBarcos()) {
-
-        if (barco.estaPosicionado()) {
-            comandos.getCommands().addAll(
-                    mostrarBarco(barco).getCommands()
-            );
+            if (barco.estaPosicionado()) {
+                comandos.getCommands().addAll(
+                        mostrarBarco(barco).getCommands());
+            }
         }
-    }
 
-    return comandos;
-}
+        return comandos;
+    }
 }

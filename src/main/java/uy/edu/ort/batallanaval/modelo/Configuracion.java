@@ -13,6 +13,7 @@ public class Configuracion {
     }
 
     public Configuracion(
+            List<Tipo> tipos,
             int portaaviones,
             int acorazados,
             int cruceros,
@@ -22,19 +23,37 @@ public class Configuracion {
         this();
 
         agregarDetalle(new DetalleConfiguracion(
-                new Tipo("Portaaviones", 5), portaaviones));
+                buscarTipo(tipos, "Portaaviones"), portaaviones));
 
         agregarDetalle(new DetalleConfiguracion(
-                new Tipo("Acorazado", 4), acorazados));
+                buscarTipo(tipos, "Acorazado"), acorazados));
 
         agregarDetalle(new DetalleConfiguracion(
-                new Tipo("Crucero", 3), cruceros));
+                buscarTipo(tipos, "Crucero"), cruceros));
 
         agregarDetalle(new DetalleConfiguracion(
-                new Tipo("Submarino", 2), submarinos));
+                buscarTipo(tipos, "Submarino"), submarinos));
 
         agregarDetalle(new DetalleConfiguracion(
-                new Tipo("Destructor", 1), destructores));
+                buscarTipo(tipos, "Destructor"), destructores));
+    }
+
+    private Tipo buscarTipo(List<Tipo> tipos, String nombre)
+            throws BatallaException {
+
+        if (tipos == null) {
+            throw new BatallaException("No hay tipos de barcos disponibles");
+        }
+
+        for (Tipo tipo : tipos) {
+            if (tipo != null &&
+                    tipo.getNombre().equalsIgnoreCase(nombre)) {
+                return tipo;
+            }
+        }
+
+        throw new BatallaException(
+                "No se encontró el tipo de barco: " + nombre);
     }
 
     public void agregarDetalle(DetalleConfiguracion detalle)

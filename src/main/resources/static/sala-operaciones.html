@@ -1,98 +1,132 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Sala de operaciones</title>
-  </head>
-  <body>
-    <h1>Sala de operaciones</h1>
 
-    <p>
-      Total de batallas:
-      <strong id="cantidadBatallas">0</strong>
-    </p>
+<head>
+  <meta charset="UTF-8" />
+  <title>Sala de operaciones</title>
+</head>
 
-    <button type="button" id="nuevaBatalla">Nueva batalla</button>
+<body>
+  <h1>Sala de operaciones</h1>
 
-    <h2>Batallas registradas</h2>
+  <p>
+    Total de batallas:
+    <strong id="cantidadBatallas">0</strong>
+  </p>
 
-    <table border="1" cellpadding="8">
-      <thead>
-        <tr>
-          <th>Lugar</th>
-          <th>Dimensiones</th>
-          <th>Estado</th>
-          <th>Integridad propia</th>
-          <th>Integridad enemiga</th>
-          <th>Acción</th>
-        </tr>
-      </thead>
-      <tbody id="listaBatallas"></tbody>
-    </table>
+  <p>
+    Batallas ganadas:
+    <strong id="cantidadGanadas">0</strong>
+  </p>
 
-    <script type="module">
-      import { CommandDispatcher } from "./CommandDispatcher.js";
+  <p>
+    Batallas perdidas:
+    <strong id="cantidadPerdidas">0</strong>
+  </p>
 
-      const view = CommandDispatcher.registerView("SalaOperaciones", {
-        urlInicio: "/sala/iniciar",
-      });
+  <p>
+    Porcentaje de éxito:
+    <strong id="porcentajeExito">0%</strong>
+  </p>
 
-      view.handler("listaBatallas", (batallas) => {
-        const tabla = document.getElementById("listaBatallas");
-        tabla.innerHTML = "";
 
-        batallas.forEach((batalla) => {
-          const fila = document.createElement("tr");
+  <button type="button" id="nuevaBatalla">Nueva batalla</button>
 
-          const datos = [
-            batalla.lugar,
-            batalla.ancho + " x " + batalla.alto,
-            batalla.estado,
-            batalla.partesSanasPropias + "/" + batalla.tamanoTotalPropio,
-            batalla.partesSanasEnemigas + "/" + batalla.tamanoTotalEnemigo,
-          ];
+  <h2>Batallas registradas</h2>
 
-          datos.forEach((dato) => {
-            const celda = document.createElement("td");
-            celda.textContent = dato;
-            fila.appendChild(celda);
-          });
+  <table border="1" cellpadding="8">
+    <thead>
+      <tr>
+        <th>Lugar</th>
+        <th>Dimensiones</th>
+        <th>Estado</th>
+        <th>Integridad propia</th>
+        <th>Integridad enemiga</th>
+        <th>Acción</th>
+      </tr>
+    </thead>
+    <tbody id="listaBatallas"></tbody>
+  </table>
 
-          const celdaAccion = document.createElement("td");
-          const boton = document.createElement("button");
+  <script type="module">
+    import { CommandDispatcher } from "./CommandDispatcher.js";
 
-          boton.textContent = "Entrar";
+    const view = CommandDispatcher.registerView("SalaOperaciones", {
+      urlInicio: "/sala/iniciar",
+    });
 
-          boton.addEventListener("click", () => {
-            CommandDispatcher.submit("/sala/entrar", {
-              lugar: batalla.lugar,
-            });
-          });
+    view.handler("listaBatallas", (batallas) => {
+      const tabla = document.getElementById("listaBatallas");
+      tabla.innerHTML = "";
 
-          celdaAccion.appendChild(boton);
-          fila.appendChild(celdaAccion);
+      batallas.forEach((batalla) => {
+        const fila = document.createElement("tr");
 
-          tabla.appendChild(fila);
+        const datos = [
+          batalla.lugar,
+          batalla.ancho + " x " + batalla.alto,
+          batalla.estado,
+          batalla.partesSanasPropias + "/" + batalla.tamanoTotalPropio,
+          batalla.partesSanasEnemigas + "/" + batalla.tamanoTotalEnemigo,
+        ];
+
+        datos.forEach((dato) => {
+          const celda = document.createElement("td");
+          celda.textContent = dato;
+          fila.appendChild(celda);
         });
-      });
 
-      view.handler("navegar", (url) => {
-        window.location.href = url;
-      });
+        const celdaAccion = document.createElement("td");
+        const boton = document.createElement("button");
 
-      view.handler("mostrarMensaje", (texto) => {
-        alert(texto);
-      });
+        boton.textContent = "Entrar";
 
-      view.handler("cantidadBatallas", (cantidad) => {
-        document.getElementById("cantidadBatallas").textContent = cantidad;
-      });
+        boton.addEventListener("click", () => {
+          CommandDispatcher.submit("/sala/entrar", {
+            lugar: batalla.lugar,
+          });
+        });
 
-      document.getElementById("nuevaBatalla").addEventListener("click", () => {
-        CommandDispatcher.submit("/sala/nueva", {});
-      });
+        celdaAccion.appendChild(boton);
+        fila.appendChild(celdaAccion);
 
-      CommandDispatcher.startView(view);
-    </script>
-  </body>
+        tabla.appendChild(fila);
+      });
+    });
+
+    view.handler("navegar", (url) => {
+      window.location.href = url;
+    });
+
+    view.handler("mostrarMensaje", (texto) => {
+      alert(texto);
+    });
+
+    view.handler("cantidadBatallas", (cantidad) => {
+      document.getElementById("cantidadBatallas").textContent = cantidad;
+    });
+
+
+    view.handler("cantidadGanadas", (cantidad) => {
+      document.getElementById("cantidadGanadas").textContent = cantidad;
+    });
+
+    view.handler("cantidadPerdidas", (cantidad) => {
+      document.getElementById("cantidadPerdidas").textContent = cantidad;
+    });
+
+    view.handler("porcentajeExito", (porcentaje) => {
+      document.getElementById("porcentajeExito").textContent =
+        porcentaje.toFixed(2) + "%";
+    });
+
+
+    document.getElementById("nuevaBatalla").addEventListener("click", () => {
+      CommandDispatcher.submit("/sala/nueva", {});
+    });
+
+    CommandDispatcher.startView(view);
+  </script>
+</body>
+
 </html>
