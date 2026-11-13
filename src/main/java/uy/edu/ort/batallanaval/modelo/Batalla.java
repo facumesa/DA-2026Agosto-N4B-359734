@@ -12,6 +12,10 @@ import java.util.List;
 
 public class Batalla {
 
+    public enum Eventos {
+        cambioListaBatallas
+    }
+
     private String lugar;
     private EstadoBatalla estado;
     private JugadorHumano humano;
@@ -44,8 +48,11 @@ public class Batalla {
             Barco barco, int x, int y, boolean horizontal)
             throws BatallaException {
 
-        return estado.posicionarBarcoHumano(
-                barco, x, y, horizontal);
+        boolean respuesta = estado.posicionarBarcoHumano(barco, x, y, horizontal);
+
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
+
+        return respuesta;
     }
 
     public void posicionarFlotaMaquina() throws BatallaException {
@@ -56,11 +63,14 @@ public class Batalla {
     public void reiniciarPosicionesHumanas() throws BatallaException {
 
         estado.reiniciarPosicionesHumanas();
+        Fachada.getInstancia().notificar(
+                Fachada.Eventos.cambioListaBatallas);
     }
 
     public void cambiarEstado(EstadoBatalla nuevoEstado) {
 
         estado = nuevoEstado;
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
     }
 
     public void iniciarCombate() throws BatallaException {
@@ -71,7 +81,11 @@ public class Batalla {
     public synchronized Ronda jugarRonda(int x, int y)
             throws BatallaException {
 
-        return estado.jugarRonda(x, y);
+        Ronda ronda = estado.jugarRonda(x, y);
+
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
+
+        return ronda;
     }
 
     public boolean revelarFlotaEnemiga() throws BatallaException {

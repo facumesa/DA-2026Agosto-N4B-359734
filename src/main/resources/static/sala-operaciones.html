@@ -50,6 +50,7 @@
 
   <script type="module">
     import { CommandDispatcher } from "./CommandDispatcher.js";
+    import SSECommandDispatcher from "./SSECommandDispatcher.js";
 
     const view = CommandDispatcher.registerView("SalaOperaciones", {
       urlInicio: "/sala/iniciar",
@@ -120,12 +121,17 @@
         porcentaje.toFixed(2) + "%";
     });
 
+    CommandDispatcher.startView(view);
+
+    const sseConnection = new SSECommandDispatcher(
+      "/sse/registrarSSE",
+      CommandDispatcher
+    );
+
 
     document.getElementById("nuevaBatalla").addEventListener("click", () => {
       CommandDispatcher.submit("/sala/nueva", {});
     });
-
-    CommandDispatcher.startView(view);
   </script>
 </body>
 

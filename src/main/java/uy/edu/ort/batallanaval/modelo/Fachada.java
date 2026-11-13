@@ -1,9 +1,12 @@
 package uy.edu.ort.batallanaval.modelo;
+import observador.Observable;
 
 import java.util.List;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
-public class Fachada {
+public class Fachada extends Observable{
+
+    public enum Eventos {cambioListaBatallas}
 
     private static Fachada instancia;
 

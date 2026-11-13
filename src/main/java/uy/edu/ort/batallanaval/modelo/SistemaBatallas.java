@@ -29,6 +29,8 @@ public class SistemaBatallas {
 
         batallas.add(batalla);
 
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
+
         return batalla;
     }
 

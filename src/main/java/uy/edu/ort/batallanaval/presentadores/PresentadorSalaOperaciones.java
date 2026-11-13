@@ -7,6 +7,9 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.context.annotation.SessionScope;
 
 import jakarta.servlet.http.HttpSession;
+import observador.Observable;
+import observador.Observador;
+
 import org.springframework.web.bind.annotation.RequestParam;
 
 import uy.edu.ort.batallanaval.modelo.Batalla;
@@ -14,27 +17,35 @@ import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 import uy.edu.ort.batallanaval.modelo.Fachada;
+import org.springframework.web.bind.annotation.RequestBody;
 
 @RestController
 @SessionScope
 @RequestMapping("/sala")
-public class PresentadorSalaOperaciones {
+public class PresentadorSalaOperaciones implements Observador {
 
     private final Fachada fachada;
+    private ConexionNavegador conexionNavegador;
 
-    public PresentadorSalaOperaciones(Fachada fachada) {
+    public PresentadorSalaOperaciones(Fachada fachada, ConexionNavegador conexionNavegador) {
         this.fachada = fachada;
+        this.conexionNavegador = conexionNavegador;
     }
 
     @PostMapping("/iniciar")
     public Commands iniciarCU() {
-
+        fachada.agregarObservador(this);
         return Commands.create(
                 listaBatallas(),
                 cantidadBatallas(),
                 cantidadGanadas(),
                 cantidadPerdidas(),
                 porcentajeExito());
+    }
+
+    @PostMapping("/finalizar")
+    public void finCU() {
+        fachada.quitarObservador(this);
     }
 
     @PostMapping("/entrar")
@@ -105,6 +116,18 @@ public class PresentadorSalaOperaciones {
         return new Command(
                 "porcentajeExito",
                 fachada.porcentajeExito());
+    }
+
+    @Override
+    public void actualizar(Object evento, Observable origen) {
+        if (evento.equals(Fachada.Eventos.cambioListaBatallas)) {
+            conexionNavegador.enviarJSON(Commands.create(
+                    listaBatallas(),
+                    cantidadBatallas(),
+                    cantidadGanadas(),
+                    cantidadPerdidas(),
+                    porcentajeExito()));
+        }
     }
 
 }
