@@ -1,8 +1,6 @@
-
 package uy.edu.ort.batallanaval.presentadores;
 
 import java.util.List;
-
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -44,7 +42,10 @@ public class PresentadorLibrarBatalla {
 
         Commands comandos = Commands.create(
                 inicializarTablero(),
-                estadoActual(batalla));
+                estadoActual(batalla),
+                mostrarLugar(batalla.getLugar()));
+
+        comandos.add(new Command("mostrarMensaje", ""));
 
         comandos.getCommands().addAll(
                 ComandosTablero.mostrarFlotaPropia(
@@ -59,10 +60,10 @@ public class PresentadorLibrarBatalla {
         }
 
         if (batalla.getCantidadRondas() == 0) {
-            comandos.add(mensaje("Todavía no se realizaron disparos"));
+            comandos.add(mostrarDetalleRonda("Todavía no se realizaron disparos"));
         } else {
             Ronda ultima = batalla.getRondas().get(batalla.getCantidadRondas() - 1);
-            comandos.add(mensaje(mensajeRonda(ultima, batalla)));
+            comandos.add(mostrarDetalleRonda(mensajeRonda(ultima, batalla)));
             comandos.add(bajasEnemigas(batalla));
         }
 
@@ -115,6 +116,8 @@ public class PresentadorLibrarBatalla {
 
         Commands comandos = Commands.create();
 
+        comandos.add(new Command("mostrarMensaje", ""));
+
         agregarDisparosRonda(comandos, ronda);
 
         if (batalla.revelarFlotaEnemiga()) {
@@ -125,10 +128,18 @@ public class PresentadorLibrarBatalla {
 
         comandos.add(bajasEnemigas(batalla));
 
-        comandos.add(mensaje(
-                mensajeRonda(ronda, batalla)));
+        comandos.add(mostrarDetalleRonda(mensajeRonda(ronda, batalla)));
 
         return comandos;
+    }
+
+    @PostMapping("/combate/clickEnAguasPropias")
+    public Commands clickEnAguasPropias(
+            @RequestParam int coordenadaVertical,
+            @RequestParam int coordenadaHorizontal) {
+
+        return Commands.create(
+                mensaje("No puede disparar en aguas propias"));
     }
 
     // COMANDOS
@@ -170,12 +181,16 @@ public class PresentadorLibrarBatalla {
                 new InicializarDto(
                         batalla.getOceanoHumano().getAlto(),
                         batalla.getOceanoHumano().getAncho(),
-                        null,
+                        "/combate/clickEnAguasPropias",
                         "/combate/clickEnAguasEnemigas"));
     }
 
     private Command navegar(String url) {
         return new Command("navegar", url);
+    }
+
+    private Command mostrarLugar(String texto) {
+        return new Command("mostrarLugarBatalla", texto);
     }
 
     private Command mostrarDisparo(Disparo disparo, String comando) {
@@ -194,6 +209,10 @@ public class PresentadorLibrarBatalla {
                         disparo.getY(),
                         disparo.getX(),
                         valor));
+    }
+
+    private Command mostrarDetalleRonda(String texto) {
+        return new Command("mostrarDetalleRonda", texto);
     }
 
     private void agregarDisparosRonda(Commands comandos, Ronda ronda) {

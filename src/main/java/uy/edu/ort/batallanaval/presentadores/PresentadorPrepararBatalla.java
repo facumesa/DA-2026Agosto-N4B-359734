@@ -43,13 +43,18 @@ public class PresentadorPrepararBatalla {
         }
 
         batalla = fachada.buscarBatalla(lugar);
-        barcoSeleccionado = null;
+
+        if (batalla != null) {
+            seleccionarPrimerBarcoDisponible();
+            horizontal = true;
+        }
 
         if (batalla == null) {
             return Commands.create(mensaje("No se encontró la batalla"));
         }
 
-        Commands comandos = Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(), mostrarConfiguracion(), tacticasDisponibles());
+        Commands comandos = Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(),
+                mostrarConfiguracion(), tacticasDisponibles(), mostrarLugar(batalla.getLugar()), leyendaPosicionamiento());
 
         comandos.getCommands().addAll(ComandosTablero.mostrarFlotaPropia(batalla.getFlotaHumana()).getCommands());
 
@@ -62,18 +67,20 @@ public class PresentadorPrepararBatalla {
             @RequestParam int submarinos, @RequestParam int destructores, @RequestParam String tactica,
             HttpSession sesion) throws BatallaException {
 
-        Configuracion configuracion = new Configuracion(fachada.getTiposDisponibles(), portaaviones, acorazados, cruceros, submarinos, destructores);
+        Configuracion configuracion = new Configuracion(fachada.getTiposDisponibles(), portaaviones, acorazados,
+                cruceros, submarinos, destructores);
         Tactica tacticaElegida = fachada.crearTactica(tactica);
 
         batalla = fachada.crearBatalla(lugar, ancho, alto, configuracion);
         batalla.configurarTactica(tacticaElegida);
         sesion.setAttribute("lugarBatalla", batalla.getLugar());
 
-        barcoSeleccionado = null;
+        seleccionarPrimerBarcoDisponible();
         horizontal = true;
 
         return Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(), mostrarConfiguracion(),
-                mensaje("Batalla creada: " + batalla.getLugar()));
+                mostrarLugar(batalla.getLugar()),
+                mensaje("Batalla creada: " + batalla.getLugar()), leyendaPosicionamiento());
     }
 
     @PostMapping("/seleccionarBarco")
@@ -86,10 +93,13 @@ public class PresentadorPrepararBatalla {
 
         barcoSeleccionado = batalla.getFlotaHumana().obtenerBarco(indice);
 
+        if (barcoSeleccionado == null) {
+            return Commands.create(mensaje("No tienes barcos para seleccionar"));
+        }
+
         this.horizontal = horizontal;
 
-        return Commands.create(
-                mensaje("Barco seleccionado. Hacé clic en aguas propias."));
+        return Commands.create(leyendaPosicionamiento());
     }
 
     @PostMapping("/clickEnAguasPropias")
@@ -103,6 +113,11 @@ public class PresentadorPrepararBatalla {
                     mensaje("Primero creá una batalla"));
         }
 
+        if (batalla.getFlotaHumana().estaPosicionada()) {
+            return Commands.create(
+                    mensaje("Ya posicionaste toda tu flota"));
+        }
+
         if (barcoSeleccionado == null) {
             return Commands.create(
                     mensaje("Primero seleccioná un barco"));
@@ -112,9 +127,10 @@ public class PresentadorPrepararBatalla {
 
         Commands comandos = ComandosTablero.mostrarBarco(barcoSeleccionado);
 
-        barcoSeleccionado = null;
+        seleccionarPrimerBarcoDisponible();
 
         comandos.add(barcosDisponibles());
+        comandos.add(leyendaPosicionamiento());
         comandos.add(mensaje("Barco posicionado correctamente"));
 
         return comandos;
@@ -125,7 +141,12 @@ public class PresentadorPrepararBatalla {
             @RequestParam int coordenadaVertical,
             @RequestParam int coordenadaHorizontal) {
 
-        return Commands.create();
+        if (batalla == null) {
+            return Commands.create(mensaje("Primero creá una batalla"));
+        }
+
+        return Commands.create(mensaje("No puedes posicionar barcos en el oceano enemigo"));
+
     }
 
     @PostMapping("/reiniciarPosiciones")
@@ -136,14 +157,19 @@ public class PresentadorPrepararBatalla {
         }
 
         batalla.reiniciarPosicionesHumanas();
-        barcoSeleccionado = null;
+        seleccionarPrimerBarcoDisponible();
         horizontal = true;
 
         return Commands.create(
                 inicializarTablero(),
                 barcosDisponibles(),
                 estadoActual(),
+                leyendaPosicionamiento(),
                 mensaje("Posiciones reiniciadas"));
+    }
+
+    private Command mostrarLugar(String texto) {
+        return new Command("mostrarLugarBatalla", texto);
     }
 
     private Command mensaje(String texto) {
@@ -194,6 +220,37 @@ public class PresentadorPrepararBatalla {
         return new Command(
                 "tacticasDisponibles",
                 fachada.getNombresTacticas());
+    }
+
+    private Command leyendaPosicionamiento() {
+
+        String texto;
+
+        if (batalla.getFlotaHumana().estaPosicionada()) {
+            texto = "Batalla preparada";
+        } else if (barcoSeleccionado != null) {
+            String tipo = barcoSeleccionado.getTipo().getNombre();
+            String orientacion = horizontal ? "horizontal" : "vertical";
+
+            texto = "Posicione su " + tipo.toLowerCase()
+                    + " en forma " + orientacion;
+        } else {
+            texto = "Seleccione un barco";
+        }
+
+        return new Command("mostrarLeyenda", texto);
+    }
+
+    private void seleccionarPrimerBarcoDisponible() {
+
+        barcoSeleccionado = null;
+
+        for (Barco barco : batalla.getFlotaHumana().getBarcos()) {
+            if (!barco.estaPosicionado()) {
+                barcoSeleccionado = barco;
+                return;
+            }
+        }
     }
 
 }

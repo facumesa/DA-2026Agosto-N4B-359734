@@ -1,47 +1,64 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <title>Librar batalla</title>
-  </head>
-  <body>
-    <h1>Librar batalla</h1>
 
-    <p>Estado: <strong id="estadoBatalla"></strong></p>
-    <p>Ronda: <strong id="mensaje"></strong></p>
+<head>
+  <meta charset="UTF-8" />
+  <title>Librar batalla</title>
+</head>
 
-    <div id="tablero"></div>
+<body>
+  <h1>Librar batalla</h1>
 
-    <a href="/sala-operaciones.html">Volver a la Sala de operaciones</a>
+  <p>Estado: <strong id="estadoBatalla"></strong></p>
+  <p>Ronda: <strong id="resultadoRonda"></strong></p>
+  <p id="mensaje"></p>
+  <p id="mostrarLugar"></p>
 
-    <script type="module">
-      import { CommandDispatcher } from "./CommandDispatcher.js";
-      import BattleShipBoard from "./BattleShipBoard.js";
+  <div id="tablero"></div>
 
-      const view = CommandDispatcher.registerView("Combate", {
-        urlInicio: "/combate/iniciar",
-      });
+  <a href="/sala-operaciones.html">Volver a la Sala de operaciones</a>
 
-      const board = new BattleShipBoard(
-        document.getElementById("tablero"),
-        CommandDispatcher,
-        {
-          anchoMaximo: 1000,
-          altoMaximo: 1000,
-          tamanoFuente: 12,
-          tamanoIcono: 28,
-        },
-      );
+  <script type="module">
+    import { CommandDispatcher } from "./CommandDispatcher.js";
+    import BattleShipBoard from "./BattleShipBoard.js";
 
-      view.handler("estadoActual", (estado) => {
-        document.getElementById("estadoBatalla").textContent = estado;
-      });
+    const view = CommandDispatcher.registerView("Combate", {
+      urlInicio: "/combate/iniciar",
 
-      view.handler("mostrarMensaje", (mensaje) => {
+      onException: (mensaje) => {
         document.getElementById("mensaje").textContent = mensaje;
-      })
+      }
+    });
 
-      CommandDispatcher.startView(view);
-    </script>
-  </body>
+    const board = new BattleShipBoard(
+      document.getElementById("tablero"),
+      CommandDispatcher,
+      {
+        anchoMaximo: 1000,
+        altoMaximo: 1000,
+        tamanoFuente: 12,
+        tamanoIcono: 28,
+      },
+    );
+
+    view.handler("estadoActual", (estado) => {
+      document.getElementById("estadoBatalla").textContent = estado;
+    });
+
+    view.handler("mostrarMensaje", (mensaje) => {
+      document.getElementById("mensaje").textContent = mensaje;
+    })
+
+    view.handler("mostrarDetalleRonda", (texto) => {
+      document.getElementById("resultadoRonda").textContent = texto;
+    });
+
+    view.handler("mostrarLugarBatalla", (parametro) => {
+      document.getElementById("mostrarLugar").textContent = parametro;
+    });
+
+    CommandDispatcher.startView(view);
+  </script>
+</body>
+
 </html>

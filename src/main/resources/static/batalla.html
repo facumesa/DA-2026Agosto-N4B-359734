@@ -14,7 +14,7 @@
 
     <form id="formBatalla">
       <label>Lugar:</label>
-      <input type="text" name="lugar" value="Atlantico" />
+      <input type="text" name="lugar" />
 
       <label>Ancho:</label>
       <input type="number" name="ancho" min="6" max="12" value="8" required />
@@ -55,9 +55,12 @@
 
   <p id="mensaje">Configurá tu batalla.</p>
 
+  <p id="mostrarLugar"></p>
+
   <h3>Posicionar barcos</h3>
 
   <select id="barco"></select>
+  <p id="leyendaPosicionamiento"></p>
 
   <p>Estado: <strong id="estadoBatalla">Sin batalla</strong></p>
 
@@ -65,8 +68,6 @@
     <input type="checkbox" id="horizontal" checked />
     Horizontal
   </label>
-
-  <button type="button" id="seleccionarBarco">Confirmar barco</button><br /><br />
 
   <button type="button" id="reiniciarPosiciones">Reiniciar posiciones</button>
 
@@ -99,6 +100,10 @@
       document.getElementById("mensaje").textContent = parametro;
     });
 
+    view.handler("mostrarLugarBatalla", (parametro) => {
+      document.getElementById("mostrarLugar").textContent = parametro;
+    });
+
     view.handler("navegar", (url) => {
       window.location.href = url;
     });
@@ -115,9 +120,6 @@
           selector.appendChild(opcion);
         }
       });
-
-      document.getElementById("seleccionarBarco").disabled =
-        selector.options.length === 0;
     });
 
     view.handler("mostrarConfiguracion", (mostrar) => {
@@ -125,12 +127,12 @@
     });
 
 
-view.handler("tacticasDisponibles", (tacticas) => {
+    view.handler("tacticasDisponibles", (tacticas) => {
 
-    const selector = document.getElementById("tactica");
-    selector.innerHTML = "";
+      const selector = document.getElementById("tactica");
+      selector.innerHTML = "";
 
-    tacticas.forEach((nombre) => {
+      tacticas.forEach((nombre) => {
 
         const opcion = document.createElement("option");
 
@@ -138,8 +140,12 @@ view.handler("tacticasDisponibles", (tacticas) => {
         opcion.textContent = nombre;
 
         selector.appendChild(opcion);
+      });
     });
-});
+
+    view.handler("mostrarLeyenda", (texto) => {
+      document.getElementById("leyendaPosicionamiento").textContent = texto;
+    });
 
 
     formulario.addEventListener("submit", (event) => {
@@ -167,21 +173,32 @@ view.handler("tacticasDisponibles", (tacticas) => {
 
       document.getElementById("barco").disabled = enCombate;
       document.getElementById("horizontal").disabled = enCombate;
-      document.getElementById("seleccionarBarco").disabled = enCombate;
       document.getElementById("reiniciarPosiciones").disabled = enCombate;
       document.getElementById("librarBatalla").disabled = enCombate;
     });
 
     CommandDispatcher.startView(view);
 
-    document
-      .getElementById("seleccionarBarco")
-      .addEventListener("click", () => {
-        CommandDispatcher.submit("/seleccionarBarco", {
-          indice: document.getElementById("barco").value,
-          horizontal: document.getElementById("horizontal").checked,
-        });
+
+    function actualizarSeleccionBarco() {
+
+      const selector = document.getElementById("barco");
+
+      if (selector.value === "") {
+        return;
+      }
+
+      CommandDispatcher.submit("/seleccionarBarco", {
+        indice: selector.value,
+        horizontal: document.getElementById("horizontal").checked
       });
+    }
+
+    document.getElementById("barco")
+      .addEventListener("change", actualizarSeleccionBarco);
+
+    document.getElementById("horizontal")
+      .addEventListener("change", actualizarSeleccionBarco);
 
     document
       .getElementById("reiniciarPosiciones")
