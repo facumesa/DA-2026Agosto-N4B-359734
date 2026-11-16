@@ -17,7 +17,8 @@ public abstract class EstadoBatalla {
         return batalla;
     }
 
-    public abstract boolean posicionarBarcoHumano(Barco barco, int x, int y, boolean horizontal) throws BatallaException;
+    public abstract boolean posicionarBarcoHumano(Barco barco, int x, int y, boolean horizontal)
+            throws BatallaException;
 
     public abstract void reiniciarPosicionesHumanas() throws BatallaException;
 
@@ -28,5 +29,9 @@ public abstract class EstadoBatalla {
     public abstract Ronda jugarRonda(int x, int y) throws BatallaException;
 
     public abstract boolean revelarFlotaEnemiga() throws BatallaException;
+
+    public boolean estaGanada() { return false; }
+
+    public boolean estaPerdida() { return false; }
 
 }

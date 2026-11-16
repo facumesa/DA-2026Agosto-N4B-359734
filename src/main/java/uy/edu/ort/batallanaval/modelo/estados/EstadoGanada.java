@@ -44,4 +44,9 @@ public class EstadoGanada extends EstadoBatalla {
     public boolean revelarFlotaEnemiga() throws BatallaException {
         return false;
     }
+
+    @Override
+    public boolean estaGanada() {
+        return true;
+    }
 }

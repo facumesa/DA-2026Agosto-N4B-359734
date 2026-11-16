@@ -255,11 +255,11 @@ public class PresentadorLibrarBatalla implements Observador {
                     + describirDisparo(ronda.getDisparoMaquina());
         }
 
-        if (batalla.getEstado() instanceof EstadoGanada) {
+        if (batalla.estaGanada()) {
             texto += " | ¡GANASTE LA BATALLA!";
         }
 
-        if (batalla.getEstado() instanceof EstadoPerdida) {
+        if (batalla.estaPerdida()) {
             texto += " | ¡PERDISTE LA BATALLA!";
         }
 

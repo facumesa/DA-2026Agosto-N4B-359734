@@ -87,6 +87,10 @@
     const view = CommandDispatcher.registerView("BatallaNaval", {
       urlInicio: "/preparacion/iniciar",
       urlCierre: "/preparacion/finalizar",
+
+      onException: (mensaje) => {
+        document.getElementById("mensaje").textContent = mensaje;
+      }
     });
 
     const board = new BattleShipBoard(
@@ -174,16 +178,11 @@
       window.location.href = "/combate.html";
     });
 
+
     view.handler("estadoActual", (estado) => {
       document.getElementById("estadoBatalla").textContent = estado;
-
-      const enCombate = estado === "EstadoCombate";
-
-      document.getElementById("barco").disabled = enCombate;
-      document.getElementById("horizontal").disabled = enCombate;
-      document.getElementById("reiniciarPosiciones").disabled = enCombate;
-      document.getElementById("librarBatalla").disabled = enCombate;
     });
+
 
     CommandDispatcher.startView(view);
 
@@ -205,6 +204,12 @@
         horizontal: document.getElementById("horizontal").checked
       });
     }
+
+    window.addEventListener("pageshow", (event) => {
+      if (event.persisted) {
+        window.location.reload();
+      }
+    });
 
     document.getElementById("barco")
       .addEventListener("change", actualizarSeleccionBarco);

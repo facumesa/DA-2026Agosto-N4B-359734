@@ -12,9 +12,11 @@ import java.util.List;
 
 import observador.Observable;
 
-public class Batalla extends Observable{
+public class Batalla extends Observable {
 
-    public enum Eventos {cambioFlota, cambioEstado, nuevaRonda}
+    public enum Eventos {
+        cambioFlota, cambioEstado, nuevaRonda
+    }
 
     private String lugar;
     private EstadoBatalla estado;
@@ -146,6 +148,14 @@ public class Batalla extends Observable{
 
     public int getCantidadRondas() {
         return rondas.size();
+    }
+
+    public boolean estaGanada() {
+        return estado.estaGanada();
+    }
+
+    public boolean estaPerdida() {
+        return estado.estaPerdida();
     }
 
     // OPERACIONES INTERNAS: EJECUTAN LA LOGICA

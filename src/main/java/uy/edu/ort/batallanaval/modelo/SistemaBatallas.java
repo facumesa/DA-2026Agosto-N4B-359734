@@ -59,7 +59,7 @@ public class SistemaBatallas {
         int cantidad = 0;
 
         for (Batalla batalla : batallas) {
-            if (batalla.getEstado() instanceof EstadoGanada) {
+            if (batalla.estaGanada()) {
                 cantidad++;
             }
         }
@@ -72,7 +72,7 @@ public class SistemaBatallas {
         int cantidad = 0;
 
         for (Batalla batalla : batallas) {
-            if (batalla.getEstado() instanceof EstadoPerdida) {
+            if (batalla.estaPerdida()) {
                 cantidad++;
             }
         }

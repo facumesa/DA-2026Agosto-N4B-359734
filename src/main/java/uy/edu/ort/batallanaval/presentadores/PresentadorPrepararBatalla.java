@@ -1,6 +1,9 @@
 
 package uy.edu.ort.batallanaval.presentadores;
 
+import java.util.ArrayList;
+import java.util.List;
+
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
@@ -211,9 +214,21 @@ public class PresentadorPrepararBatalla implements Observador {
     }
 
     private Command barcosDisponibles() {
-        return new Command(
-                "mostrarBarcosDisponibles",
-                batalla.getFlotaHumana().getBarcosDisponibles());
+
+        List<String> disponibles = new ArrayList<>();
+
+        for (Barco barco : batalla.getFlotaHumana().getBarcos()) {
+
+            if (barco.estaPosicionado()) {
+                disponibles.add(null);
+            } else {
+                disponibles.add(
+                        barco.getTipo().getNombre()
+                                + " (" + barco.getTamano() + " celdas)");
+            }
+        }
+
+        return new Command("mostrarBarcosDisponibles", disponibles);
     }
 
     private Command inicializarTablero() {

@@ -17,7 +17,7 @@ import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 import uy.edu.ort.batallanaval.modelo.Fachada;
-import org.springframework.web.bind.annotation.RequestBody;
+
 
 @RestController
 @SessionScope
@@ -84,10 +84,6 @@ public class PresentadorSalaOperaciones implements Observador {
         return new Command(
                 "listaBatallas",
                 BatallaResumenDto.listaDtos(fachada.getBatallas()));
-    }
-
-    private Command mensaje(String texto) {
-        return new Command("mostrarMensaje", texto);
     }
 
     private Command navegar(String url) {

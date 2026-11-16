@@ -1,7 +1,5 @@
 package uy.edu.ort.batallanaval.modelo;
 
-import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
