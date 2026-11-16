@@ -10,11 +10,11 @@ import uy.edu.ort.batallanaval.modelo.estados.EstadoPerdida;
 import java.util.ArrayList;
 import java.util.List;
 
-public class Batalla {
+import observador.Observable;
 
-    public enum Eventos {
-        cambioListaBatallas
-    }
+public class Batalla extends Observable{
+
+    public enum Eventos {cambioFlota, cambioEstado, nuevaRonda}
 
     private String lugar;
     private EstadoBatalla estado;
@@ -63,14 +63,14 @@ public class Batalla {
     public void reiniciarPosicionesHumanas() throws BatallaException {
 
         estado.reiniciarPosicionesHumanas();
-        Fachada.getInstancia().notificar(
-                Fachada.Eventos.cambioListaBatallas);
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
     }
 
     public void cambiarEstado(EstadoBatalla nuevoEstado) {
 
         estado = nuevoEstado;
         Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
+        notificar(Eventos.cambioEstado);
     }
 
     public void iniciarCombate() throws BatallaException {
@@ -195,6 +195,8 @@ public class Batalla {
             cambiarEstado(new EstadoPerdida(this));
         }
 
+        notificar(Eventos.nuevaRonda);
+
         return ronda;
     }
 
@@ -220,6 +222,8 @@ public class Batalla {
                     "No se puede posicionar el barco en esa ubicación");
         }
 
+        notificar(Eventos.cambioFlota);
+
         return true;
     }
 
@@ -240,6 +244,7 @@ public class Batalla {
                 humano.getOceano().desposicionarBarco(barco);
             }
         }
+        notificar(Eventos.cambioFlota);
     }
 
     // GETTERS

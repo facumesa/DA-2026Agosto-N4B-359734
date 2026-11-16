@@ -6,6 +6,9 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.context.annotation.SessionScope;
+
+import observador.Observable;
+import observador.Observador;
 import uy.edu.ort.batallanaval.modelo.Batalla;
 import uy.edu.ort.batallanaval.modelo.Disparo;
 import uy.edu.ort.batallanaval.modelo.Fachada;
@@ -17,18 +20,24 @@ import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 @RestController
 @SessionScope
-public class PresentadorLibrarBatalla {
+public class PresentadorLibrarBatalla implements Observador {
 
     private final Fachada fachada;
     private Batalla batalla;
+    private ConexionNavegador conexionNavegador;
 
-    public PresentadorLibrarBatalla(Fachada fachada) {
+    public PresentadorLibrarBatalla(Fachada fachada, ConexionNavegador conexionNavegador) {
         this.fachada = fachada;
+        this.conexionNavegador = conexionNavegador;
     }
 
     @PostMapping("/combate/iniciar")
     public Commands iniciarCU(
             @SessionAttribute(name = "lugarBatalla", required = false) String lugar) throws BatallaException {
+
+        if (batalla != null) {
+            batalla.quitarObservador(this);
+        }
 
         if (lugar == null) {
             throw new BatallaException("No hay una batalla seleccionada");
@@ -40,34 +49,22 @@ public class PresentadorLibrarBatalla {
             throw new BatallaException("No se encontró la batalla");
         }
 
-        Commands comandos = Commands.create(
-                inicializarTablero(),
-                estadoActual(batalla),
-                mostrarLugar(batalla.getLugar()));
+        batalla.agregarObservador(this);
 
-        comandos.add(new Command("mostrarMensaje", ""));
+        Commands comandos = actualizarCombate();
 
-        comandos.getCommands().addAll(
-                ComandosTablero.mostrarFlotaPropia(
-                        batalla.getFlotaHumana()).getCommands());
-
-        if (batalla.revelarFlotaEnemiga()) {
-            comandos.getCommands().addAll(ComandosTablero.mostrarFlotaEnemiga(batalla.getFlotaMaquina()).getCommands());
-        }
-
-        for (Ronda ronda : batalla.getRondas()) {
-            agregarDisparosRonda(comandos, ronda);
-        }
-
-        if (batalla.getCantidadRondas() == 0) {
-            comandos.add(mostrarDetalleRonda("Todavía no se realizaron disparos"));
-        } else {
-            Ronda ultima = batalla.getRondas().get(batalla.getCantidadRondas() - 1);
-            comandos.add(mostrarDetalleRonda(mensajeRonda(ultima, batalla)));
-            comandos.add(bajasEnemigas(batalla));
-        }
+        comandos.add(mensaje(""));
 
         return comandos;
+    }
+
+    @PostMapping("/combate/finalizar")
+    public void finCU() {
+
+        if (batalla != null) {
+            batalla.quitarObservador(this);
+            batalla = null;
+        }
     }
 
     @PostMapping("/librarBatalla")
@@ -267,5 +264,55 @@ public class PresentadorLibrarBatalla {
         }
 
         return texto;
+    }
+
+    private Commands actualizarCombate() throws BatallaException {
+
+        Commands comandos = Commands.create(
+                inicializarTablero(),
+                estadoActual(batalla),
+                mostrarLugar(batalla.getLugar()),
+                bajasEnemigas(batalla));
+
+        comandos.getCommands().addAll(
+                ComandosTablero.mostrarFlotaPropia(
+                        batalla.getFlotaHumana()).getCommands());
+
+        if (batalla.revelarFlotaEnemiga()) {
+            comandos.getCommands().addAll(
+                    ComandosTablero.mostrarFlotaEnemiga(
+                            batalla.getFlotaMaquina()).getCommands());
+        }
+
+        for (Ronda ronda : batalla.getRondas()) {
+            agregarDisparosRonda(comandos, ronda);
+        }
+
+        if (batalla.getCantidadRondas() == 0) {
+            comandos.add(
+                    mostrarDetalleRonda("Todavía no se realizaron disparos"));
+        } else {
+            Ronda ultima = batalla.getRondas().get(
+                    batalla.getCantidadRondas() - 1);
+
+            comandos.add(
+                    mostrarDetalleRonda(mensajeRonda(ultima, batalla)));
+        }
+
+        return comandos;
+    }
+
+    @Override
+    public void actualizar(Object evento, Observable origen) {
+
+        if (origen == batalla &&
+                (evento.equals(Batalla.Eventos.nuevaRonda)
+                        || evento.equals(Batalla.Eventos.cambioEstado))) {
+            try {
+                conexionNavegador.enviarJSON(actualizarCombate());
+            } catch (BatallaException e) {
+                conexionNavegador.enviarJSON(Commands.create(mensaje(e.getMessage())));
+            }
+        }
     }
 }

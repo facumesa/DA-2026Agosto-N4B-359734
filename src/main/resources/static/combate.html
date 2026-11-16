@@ -21,9 +21,12 @@
   <script type="module">
     import { CommandDispatcher } from "./CommandDispatcher.js";
     import BattleShipBoard from "./BattleShipBoard.js";
+    import SSECommandDispatcher from "./SSECommandDispatcher.js";
+
 
     const view = CommandDispatcher.registerView("Combate", {
       urlInicio: "/combate/iniciar",
+      urlCierre: "/combate/finalizar",
 
       onException: (mensaje) => {
         document.getElementById("mensaje").textContent = mensaje;
@@ -58,6 +61,11 @@
     });
 
     CommandDispatcher.startView(view);
+
+    const sseConnection = new SSECommandDispatcher(
+      "/sse/registrarSSE",
+      CommandDispatcher
+    );
   </script>
 </body>
 

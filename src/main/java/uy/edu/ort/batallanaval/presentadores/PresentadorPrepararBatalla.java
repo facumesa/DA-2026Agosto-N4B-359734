@@ -7,22 +7,26 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.bind.annotation.SessionAttribute;
 import org.springframework.web.context.annotation.SessionScope;
 import jakarta.servlet.http.HttpSession;
-
+import observador.Observable;
+import observador.Observador;
 import uy.edu.ort.batallanaval.modelo.Barco;
 import uy.edu.ort.batallanaval.modelo.Batalla;
 import uy.edu.ort.batallanaval.modelo.Configuracion;
 import uy.edu.ort.batallanaval.modelo.Fachada;
 import uy.edu.ort.batallanaval.modelo.Tactica;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoCombate;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 @RestController
 @SessionScope
-public class PresentadorPrepararBatalla {
+public class PresentadorPrepararBatalla implements Observador {
 
+    private final ConexionNavegador conexionNavegador;
     private final Fachada fachada;
 
-    public PresentadorPrepararBatalla(Fachada fachada) {
+    public PresentadorPrepararBatalla(Fachada fachada, ConexionNavegador conexionNavegador) {
         this.fachada = fachada;
+        this.conexionNavegador = conexionNavegador;
     }
 
     private Batalla batalla;
@@ -34,6 +38,10 @@ public class PresentadorPrepararBatalla {
     @PostMapping("/preparacion/iniciar")
     public Commands iniciarCU(
             @SessionAttribute(name = "lugarBatalla", required = false) String lugar) {
+
+        if (batalla != null) {
+            batalla.quitarObservador(this);
+        }
 
         if (lugar == null) {
             batalla = null;
@@ -53,12 +61,26 @@ public class PresentadorPrepararBatalla {
             return Commands.create(mensaje("No se encontró la batalla"));
         }
 
+        batalla.agregarObservador(this);
+
         Commands comandos = Commands.create(inicializarTablero(), barcosDisponibles(), estadoActual(),
-                mostrarConfiguracion(), tacticasDisponibles(), mostrarLugar(batalla.getLugar()), leyendaPosicionamiento());
+                mostrarConfiguracion(), tacticasDisponibles(), mostrarLugar(batalla.getLugar()),
+                leyendaPosicionamiento());
 
         comandos.getCommands().addAll(ComandosTablero.mostrarFlotaPropia(batalla.getFlotaHumana()).getCommands());
 
         return comandos;
+    }
+
+    @PostMapping("/preparacion/finalizar")
+    public void finCU() {
+
+        if (batalla != null) {
+            batalla.quitarObservador(this);
+            batalla = null;
+        }
+
+        barcoSeleccionado = null;
     }
 
     @PostMapping("/crearBatalla")
@@ -71,7 +93,12 @@ public class PresentadorPrepararBatalla {
                 cruceros, submarinos, destructores);
         Tactica tacticaElegida = fachada.crearTactica(tactica);
 
+        if (batalla != null) {
+            batalla.quitarObservador(this);
+        }
+
         batalla = fachada.crearBatalla(lugar, ancho, alto, configuracion);
+        batalla.agregarObservador(this);
         batalla.configurarTactica(tacticaElegida);
         sesion.setAttribute("lugarBatalla", batalla.getLugar());
 
@@ -123,9 +150,15 @@ public class PresentadorPrepararBatalla {
                     mensaje("Primero seleccioná un barco"));
         }
 
-        batalla.posicionarBarcoHumano(barcoSeleccionado, coordenadaHorizontal, coordenadaVertical, horizontal);
+        Barco barcoAPosicionar = barcoSeleccionado;
 
-        Commands comandos = ComandosTablero.mostrarBarco(barcoSeleccionado);
+        batalla.posicionarBarcoHumano(
+                barcoAPosicionar,
+                coordenadaHorizontal,
+                coordenadaVertical,
+                horizontal);
+
+        Commands comandos = ComandosTablero.mostrarBarco(barcoAPosicionar);
 
         seleccionarPrimerBarcoDisponible();
 
@@ -249,6 +282,36 @@ public class PresentadorPrepararBatalla {
             if (!barco.estaPosicionado()) {
                 barcoSeleccionado = barco;
                 return;
+            }
+        }
+    }
+
+    @Override
+    public void actualizar(Object evento, Observable origen) {
+
+        if (evento.equals(Batalla.Eventos.cambioFlota)) {
+
+            if (barcoSeleccionado == null || barcoSeleccionado.estaPosicionado()) {
+                seleccionarPrimerBarcoDisponible();
+            }
+
+            Commands comandos = Commands.create(
+                    inicializarTablero(),
+                    barcosDisponibles(),
+                    leyendaPosicionamiento());
+
+            comandos.getCommands().addAll(
+                    ComandosTablero.mostrarFlotaPropia(
+                            batalla.getFlotaHumana()).getCommands());
+
+            conexionNavegador.enviarJSON(comandos);
+        } else if (evento.equals(Batalla.Eventos.cambioEstado)) {
+
+            if (batalla.getEstado() instanceof EstadoCombate) {
+
+                conexionNavegador.enviarJSON(
+                        Commands.create(
+                                new Command("irACombate", "")));
             }
         }
     }

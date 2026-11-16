@@ -75,14 +75,18 @@
 
   <div id="tablero"></div>
 
+  <a href="/sala-operaciones.html">Volver a la Sala de operaciones</a>
+
   <script type="module">
     import CommandDispatcher from "./CommandDispatcher.js";
     import BattleShipBoard from "./BattleShipBoard.js";
+    import SSECommandDispatcher from "./SSECommandDispatcher.js";
 
     const formulario = document.getElementById("formBatalla");
 
     const view = CommandDispatcher.registerView("BatallaNaval", {
       urlInicio: "/preparacion/iniciar",
+      urlCierre: "/preparacion/finalizar",
     });
 
     const board = new BattleShipBoard(
@@ -166,6 +170,10 @@
       CommandDispatcher.submit("/librarBatalla", {});
     });
 
+    view.handler("irACombate", () => {
+      window.location.href = "/combate.html";
+    });
+
     view.handler("estadoActual", (estado) => {
       document.getElementById("estadoBatalla").textContent = estado;
 
@@ -179,6 +187,10 @@
 
     CommandDispatcher.startView(view);
 
+    const sseConnection = new SSECommandDispatcher(
+      "/sse/registrarSSE",
+      CommandDispatcher
+    );
 
     function actualizarSeleccionBarco() {
 
