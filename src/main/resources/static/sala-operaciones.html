@@ -4,49 +4,65 @@
 <head>
   <meta charset="UTF-8" />
   <title>Sala de operaciones</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/css/batalla-naval.css" />
 </head>
 
-<body>
-  <h1>Sala de operaciones</h1>
-
-  <p>
-    Total de batallas:
-    <strong id="cantidadBatallas">0</strong>
-  </p>
-
-  <p>
-    Batallas ganadas:
-    <strong id="cantidadGanadas">0</strong>
-  </p>
-
-  <p>
-    Batallas perdidas:
-    <strong id="cantidadPerdidas">0</strong>
-  </p>
-
-  <p>
-    Porcentaje de éxito:
-    <strong id="porcentajeExito">0%</strong>
-  </p>
-
-
-  <button type="button" id="nuevaBatalla">Nueva batalla</button>
-
-  <h2>Batallas registradas</h2>
-
-  <table border="1" cellpadding="8">
-    <thead>
-      <tr>
-        <th>Lugar</th>
-        <th>Dimensiones</th>
-        <th>Estado</th>
-        <th>Integridad propia</th>
-        <th>Integridad enemiga</th>
-        <th>Acción</th>
-      </tr>
-    </thead>
-    <tbody id="listaBatallas"></tbody>
-  </table>
+<body class="naval-app">
+  <header class="naval-topbar">
+    <div class="naval-topbar__inner">
+      <div class="naval-brand"><span class="naval-brand__emblem" aria-hidden="true">⚓</span>
+        <div>
+          <div class="naval-brand__name">Sala de Operaciones</div>
+          <p class="naval-brand__motto">Supervisa. Planifica. Combate.</p>
+        </div>
+      </div>
+      <div class="naval-header-note">Cada batalla nos acerca a la victoria</div>
+    </div>
+  </header>
+  <main class="naval-shell">
+    <div class="naval-sheet">
+      <div class="naval-statbar" aria-label="Estadísticas">
+        <div class="naval-stat naval-stat--wins"><span class="naval-stat__icon" aria-hidden="true">🏆</span>
+          <div>
+            <div class="naval-stat__label">Total de batallas ganadas</div>
+            <div class="naval-stat__value" id="cantidadGanadas">0</div>
+          </div>
+        </div>
+        <div class="naval-stat naval-stat--loss"><span class="naval-stat__icon" aria-hidden="true">⚔</span>
+          <div>
+            <div class="naval-stat__label">Total de batallas perdidas</div>
+            <div class="naval-stat__value" id="cantidadPerdidas">0</div>
+          </div>
+        </div>
+        <div class="naval-stat"><span class="naval-stat__icon" aria-hidden="true">▥</span>
+          <div>
+            <div class="naval-stat__label">Éxito de campaña</div>
+            <div class="naval-stat__value" id="porcentajeExito">0%</div>
+            <div class="naval-stat__label">(<span id="cantidadBatallas">0</span> batallas)</div>
+          </div>
+        </div>
+        <button type="button" id="nuevaBatalla" class="naval-btn naval-btn--block">＋ Iniciar nueva batalla</button>
+      </div>
+      <h2 class="naval-section-title">Listado de batallas</h2>
+      <div class="naval-table-wrap">
+        <table class="naval-table">
+          <thead>
+            <tr>
+              <th>Lugar del combate</th>
+              <th>Dimensiones del océano</th>
+              <th>Estado</th>
+              <th>Integridad de flota propia</th>
+              <th>Integridad de flota enemiga</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="listaBatallas"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <footer class="naval-footer">Grandes mares forjan grandes estrategias.</footer>
 
   <script type="module">
     import { CommandDispatcher } from "./CommandDispatcher.js";
@@ -67,16 +83,29 @@
         const datos = [
           batalla.lugar,
           batalla.ancho + " x " + batalla.alto,
-          batalla.estado,
+          ({
+            EstadoPreparacion: "En preparación",
+            EstadoCombate: "En combate",
+            EstadoGanada: "Ganada",
+            EstadoPerdida: "Perdida"
+          }[batalla.estado] ?? batalla.estado),
           batalla.partesSanasPropias + "/" + batalla.tamanoTotalPropio,
           batalla.partesSanasEnemigas + "/" + batalla.tamanoTotalEnemigo,
         ];
 
-        datos.forEach((dato) => {
+
+        datos.forEach((dato, indice) => {
           const celda = document.createElement("td");
-          celda.textContent = dato;
+
+          if (indice === 2) {
+            celda.appendChild(etiquetaEstado(batalla.estado));
+          } else {
+            celda.textContent = dato;
+          }
+
           fila.appendChild(celda);
         });
+
 
         const celdaAccion = document.createElement("td");
         const boton = document.createElement("button");
@@ -133,6 +162,28 @@
     document.getElementById("nuevaBatalla").addEventListener("click", () => {
       CommandDispatcher.submit("/sala/nueva", {});
     });
+
+
+    //Funciones auxiliares
+
+
+    function etiquetaEstado(estado) {
+      const estados = {
+        EstadoPreparacion: ["En preparación", "preparacion"],
+        EstadoCombate: ["En combate", "combate"],
+        EstadoGanada: ["Ganada", "ganada"],
+        EstadoPerdida: ["Perdida", "perdida"]
+      };
+
+      const [texto, tipo] = estados[estado] ?? [estado, "combate"];
+
+      const etiqueta = document.createElement("span");
+      etiqueta.className = `naval-estado naval-estado--${tipo}`;
+      etiqueta.textContent = texto;
+
+      return etiqueta;
+    }
+
   </script>
 </body>
 

@@ -4,19 +4,54 @@
 <head>
   <meta charset="UTF-8" />
   <title>Librar batalla</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/css/batalla-naval.css" />
 </head>
 
-<body>
-  <h1>Librar batalla</h1>
+<body class="naval-app">
+  <header class="naval-topbar">
+    <div class="naval-topbar__inner">
+      <div class="naval-brand"><span class="naval-brand__emblem" aria-hidden="true">⚓</span>
+        <div>
+          <div class="naval-brand__name">Batalla Naval</div>
+          <p class="naval-brand__motto">Supervisa. Planifica. Combate.</p>
+        </div>
+      </div>
+      <div class="naval-header-note">Cada batalla nos acerca a la victoria</div>
+    </div>
+  </header>
+  <main class="naval-shell">
+    <div class="naval-sheet naval-combat">
+      <div class="naval-combat-head">
+        <h1 class="naval-page-title"><span class="naval-page-title__icon">⚓</span><span id="mostrarLugar">Librar
+            batalla</span></h1>
 
-  <p>Estado: <strong id="estadoBatalla"></strong></p>
-  <p>Ronda: <strong id="resultadoRonda"></strong></p>
-  <p id="mensaje"></p>
-  <p id="mostrarLugar"></p>
+        <div class="naval-combat-meta">
+          <div class="naval-combat-meta__item">
+            Ronda: <strong id="numeroRonda">0</strong>
+          </div>
 
-  <div id="tablero"></div>
+          <div class="naval-combat-meta__item">
+            Estado:
+            <strong id="estadoBatalla">En combate</strong>
+          </div>
+        </div>
 
-  <a href="/sala-operaciones.html">Volver a la Sala de operaciones</a>
+      </div>
+      <section id="resultadoRonda" class="naval-round-summary">
+        Todavía no se realizaron disparos.
+      </section>
+      <div class="naval-board-surface">
+        <div id="tablero"></div>
+      </div>
+      <div class="naval-messages">
+        <p id="mensaje" class="naval-message"></p>
+      </div>
+      <div class="naval-toolbar"><a class="naval-btn naval-btn--light" href="/sala-operaciones.html">‹ Volver a la sala
+          de operaciones</a><span class="naval-eyebrow">Supervisa. Planifica. Combate.</span></div>
+    </div>
+  </main>
+  <footer class="naval-footer">Grandes mares forjan grandes estrategias.</footer>
 
   <script type="module">
     import { CommandDispatcher } from "./CommandDispatcher.js";
@@ -37,24 +72,106 @@
       document.getElementById("tablero"),
       CommandDispatcher,
       {
-        anchoMaximo: 1000,
-        altoMaximo: 1000,
         tamanoFuente: 12,
         tamanoIcono: 28,
       },
     );
 
+
     view.handler("estadoActual", (estado) => {
-      document.getElementById("estadoBatalla").textContent = estado;
+      const nombres = {
+        EstadoPreparacion: "En preparación",
+        EstadoCombate: "En combate",
+        EstadoGanada: "Ganada",
+        EstadoPerdida: "Perdida"
+      };
+
+      const elemento = document.getElementById("estadoBatalla");
+
+      elemento.textContent = nombres[estado] ?? estado;
+      elemento.dataset.estado = estado;
     });
+
 
     view.handler("mostrarMensaje", (mensaje) => {
       document.getElementById("mensaje").textContent = mensaje;
     })
 
+
     view.handler("mostrarDetalleRonda", (texto) => {
-      document.getElementById("resultadoRonda").textContent = texto;
+
+      const contenedor = document.getElementById("resultadoRonda");
+      const numeroRonda = document.getElementById("numeroRonda");
+
+      contenedor.replaceChildren();
+
+      if (!texto.startsWith("Ronda ")) {
+        numeroRonda.textContent = "0";
+        contenedor.textContent = texto;
+        return;
+      }
+
+      const partes = texto.split("|").map(parte => parte.trim());
+
+      const numero = partes[0].replace("Ronda ", "");
+      numeroRonda.textContent = numero;
+
+      const titulo = document.createElement("h3");
+      titulo.textContent = "Resumen de la ronda " + numero;
+
+      const disparos = document.createElement("div");
+      disparos.className = "naval-round-shots";
+
+      function agregarDisparo(tituloDisparo, resultado, tipo) {
+        const tarjeta = document.createElement("div");
+        tarjeta.className = "naval-shot naval-shot--" + tipo;
+
+        const nombre = document.createElement("span");
+        nombre.className = "naval-shot__title";
+        nombre.textContent = tituloDisparo;
+
+        const valor = document.createElement("strong");
+        valor.className = "naval-shot__result";
+        valor.textContent = resultado;
+
+        tarjeta.append(nombre, valor);
+        disparos.appendChild(tarjeta);
+      }
+
+      const disparoHumano = partes.find(p => p.startsWith("Tu disparo:"));
+
+      const disparoMaquina = partes.find(p => p.startsWith("Disparo máquina:"));
+
+      agregarDisparo(
+        "Tu disparo",
+        disparoHumano?.replace("Tu disparo:", "").trim() ?? "Sin datos",
+        "humano"
+      );
+
+      agregarDisparo(
+        "Disparo de la máquina",
+        disparoMaquina?.replace("Disparo máquina:", "").trim()
+        ?? "Sin respuesta",
+        "maquina"
+      );
+
+      contenedor.append(titulo, disparos);
+
+      if (texto.includes("GANASTE LA BATALLA")) {
+        const resultado = document.createElement("div");
+        resultado.className = "naval-round-final naval-round-final--ganada";
+        resultado.textContent = "¡BATALLA GANADA!";
+        contenedor.appendChild(resultado);
+      }
+
+      if (texto.includes("PERDISTE LA BATALLA")) {
+        const resultado = document.createElement("div");
+        resultado.className = "naval-round-final naval-round-final--perdida";
+        resultado.textContent = "BATALLA PERDIDA";
+        contenedor.appendChild(resultado);
+      }
     });
+
 
     view.handler("mostrarLugarBatalla", (parametro) => {
       document.getElementById("mostrarLugar").textContent = parametro;
