@@ -12,6 +12,50 @@ public class Configuracion {
         detalles = new ArrayList<>();
     }
 
+    public Configuracion(
+            List<Tipo> tipos,
+            int portaaviones,
+            int acorazados,
+            int cruceros,
+            int submarinos,
+            int destructores) throws BatallaException {
+
+        this();
+
+        agregarDetalle(new DetalleConfiguracion(
+                buscarTipo(tipos, "Portaaviones"), portaaviones));
+
+        agregarDetalle(new DetalleConfiguracion(
+                buscarTipo(tipos, "Acorazado"), acorazados));
+
+        agregarDetalle(new DetalleConfiguracion(
+                buscarTipo(tipos, "Crucero"), cruceros));
+
+        agregarDetalle(new DetalleConfiguracion(
+                buscarTipo(tipos, "Submarino"), submarinos));
+
+        agregarDetalle(new DetalleConfiguracion(
+                buscarTipo(tipos, "Destructor"), destructores));
+    }
+
+    private Tipo buscarTipo(List<Tipo> tipos, String nombre)
+            throws BatallaException {
+
+        if (tipos == null) {
+            throw new BatallaException("No hay tipos de barcos disponibles");
+        }
+
+        for (Tipo tipo : tipos) {
+            if (tipo != null &&
+                    tipo.getNombre().equalsIgnoreCase(nombre)) {
+                return tipo;
+            }
+        }
+
+        throw new BatallaException(
+                "No se encontró el tipo de barco: " + nombre);
+    }
+
     public void agregarDetalle(DetalleConfiguracion detalle)
             throws BatallaException {
 

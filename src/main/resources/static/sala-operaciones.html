@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="es">
+
+<head>
+  <meta charset="UTF-8" />
+  <title>Sala de operaciones</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <link rel="stylesheet" href="/css/batalla-naval.css" />
+</head>
+
+<body class="naval-app">
+  <header class="naval-topbar">
+    <div class="naval-topbar__inner">
+      <div class="naval-brand"><span class="naval-brand__emblem" aria-hidden="true">⚓</span>
+        <div>
+          <div class="naval-brand__name">Sala de Operaciones</div>
+          <p class="naval-brand__motto">Supervisa. Planifica. Combate.</p>
+        </div>
+      </div>
+      <div class="naval-header-note">Cada batalla nos acerca a la victoria</div>
+    </div>
+  </header>
+  <main class="naval-shell">
+    <div class="naval-sheet">
+      <div class="naval-statbar" aria-label="Estadísticas">
+        <div class="naval-stat naval-stat--wins"><span class="naval-stat__icon" aria-hidden="true">🏆</span>
+          <div>
+            <div class="naval-stat__label">Total de batallas ganadas</div>
+            <div class="naval-stat__value" id="cantidadGanadas">0</div>
+          </div>
+        </div>
+        <div class="naval-stat naval-stat--loss"><span class="naval-stat__icon" aria-hidden="true">⚔</span>
+          <div>
+            <div class="naval-stat__label">Total de batallas perdidas</div>
+            <div class="naval-stat__value" id="cantidadPerdidas">0</div>
+          </div>
+        </div>
+        <div class="naval-stat"><span class="naval-stat__icon" aria-hidden="true">▥</span>
+          <div>
+            <div class="naval-stat__label">Éxito de campaña</div>
+            <div class="naval-stat__value" id="porcentajeExito">0%</div>
+            <div class="naval-stat__label">(<span id="cantidadBatallas">0</span> batallas)</div>
+          </div>
+        </div>
+        <button type="button" id="nuevaBatalla" class="naval-btn naval-btn--block">＋ Iniciar nueva batalla</button>
+      </div>
+      <h2 class="naval-section-title">Listado de batallas</h2>
+      <div class="naval-table-wrap">
+        <table class="naval-table">
+          <thead>
+            <tr>
+              <th>Lugar del combate</th>
+              <th>Dimensiones del océano</th>
+              <th>Estado</th>
+              <th>Integridad de flota propia</th>
+              <th>Integridad de flota enemiga</th>
+              <th>Acciones</th>
+            </tr>
+          </thead>
+          <tbody id="listaBatallas"></tbody>
+        </table>
+      </div>
+    </div>
+  </main>
+  <footer class="naval-footer">Grandes mares forjan grandes estrategias.</footer>
+
+  <script type="module">
+    import { CommandDispatcher } from "./CommandDispatcher.js";
+    import SSECommandDispatcher from "./SSECommandDispatcher.js";
+
+    const view = CommandDispatcher.registerView("SalaOperaciones", {
+      urlInicio: "/sala/iniciar",
+      urlCierre: "/sala/finalizar",
+    });
+
+    view.handler("listaBatallas", (batallas) => {
+      const tabla = document.getElementById("listaBatallas");
+      tabla.innerHTML = "";
+
+      batallas.forEach((batalla) => {
+        const fila = document.createElement("tr");
+
+        const datos = [
+          batalla.lugar,
+          batalla.ancho + " x " + batalla.alto,
+          ({
+            EstadoPreparacion: "En preparación",
+            EstadoCombate: "En combate",
+            EstadoGanada: "Ganada",
+            EstadoPerdida: "Perdida"
+          }[batalla.estado] ?? batalla.estado),
+          batalla.partesSanasPropias + "/" + batalla.tamanoTotalPropio,
+          batalla.partesSanasEnemigas + "/" + batalla.tamanoTotalEnemigo,
+        ];
+
+
+        datos.forEach((dato, indice) => {
+          const celda = document.createElement("td");
+
+          if (indice === 2) {
+            celda.appendChild(etiquetaEstado(batalla.estado));
+          } else {
+            celda.textContent = dato;
+          }
+
+          fila.appendChild(celda);
+        });
+
+
+        const celdaAccion = document.createElement("td");
+        const boton = document.createElement("button");
+
+        boton.textContent = "Entrar";
+
+        boton.addEventListener("click", () => {
+          CommandDispatcher.submit("/sala/entrar", {
+            lugar: batalla.lugar,
+          });
+        });
+
+        celdaAccion.appendChild(boton);
+        fila.appendChild(celdaAccion);
+
+        tabla.appendChild(fila);
+      });
+    });
+
+    view.handler("navegar", (url) => {
+      window.location.href = url;
+    });
+
+    view.handler("mostrarMensaje", (texto) => {
+      alert(texto);
+    });
+
+    view.handler("cantidadBatallas", (cantidad) => {
+      document.getElementById("cantidadBatallas").textContent = cantidad;
+    });
+
+
+    view.handler("cantidadGanadas", (cantidad) => {
+      document.getElementById("cantidadGanadas").textContent = cantidad;
+    });
+
+    view.handler("cantidadPerdidas", (cantidad) => {
+      document.getElementById("cantidadPerdidas").textContent = cantidad;
+    });
+
+    view.handler("porcentajeExito", (porcentaje) => {
+      document.getElementById("porcentajeExito").textContent =
+        porcentaje.toFixed(2) + "%";
+    });
+
+    CommandDispatcher.startView(view);
+
+    const sseConnection = new SSECommandDispatcher(
+      "/sse/registrarSSE",
+      CommandDispatcher
+    );
+
+
+    document.getElementById("nuevaBatalla").addEventListener("click", () => {
+      CommandDispatcher.submit("/sala/nueva", {});
+    });
+
+
+    //Funciones auxiliares
+
+
+    function etiquetaEstado(estado) {
+      const estados = {
+        EstadoPreparacion: ["En preparación", "preparacion"],
+        EstadoCombate: ["En combate", "combate"],
+        EstadoGanada: ["Ganada", "ganada"],
+        EstadoPerdida: ["Perdida", "perdida"]
+      };
+
+      const [texto, tipo] = estados[estado] ?? [estado, "combate"];
+
+      const etiqueta = document.createElement("span");
+      etiqueta.className = `naval-estado naval-estado--${tipo}`;
+      etiqueta.textContent = texto;
+
+      return etiqueta;
+    }
+
+  </script>
+</body>
+
+</html>

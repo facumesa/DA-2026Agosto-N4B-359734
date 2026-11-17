@@ -4,19 +4,31 @@ package uy.edu.ort.batallanaval.modelo;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
 import uy.edu.ort.batallanaval.modelo.estados.EstadoBatalla;
-import uy.edu.ort.batallanaval.modelo.estados.EstadoPreparacion;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoGanada;
+import uy.edu.ort.batallanaval.modelo.estados.EstadoPerdida;
 
-public class Batalla {
+import java.util.ArrayList;
+import java.util.List;
+
+import observador.Observable;
+
+public class Batalla extends Observable {
+
+    public enum Eventos {
+        cambioFlota, cambioEstado, nuevaRonda
+    }
 
     private String lugar;
     private EstadoBatalla estado;
     private JugadorHumano humano;
     private JugadorMaquina maquina;
+    private List<Ronda> rondas;
 
     public Batalla(String lugar, int ancho, int alto,
             Configuracion configuracion) throws BatallaException {
 
         this.lugar = lugar;
+        this.rondas = new ArrayList<>();
 
         validar(ancho, alto, configuracion);
 
@@ -38,8 +50,11 @@ public class Batalla {
             Barco barco, int x, int y, boolean horizontal)
             throws BatallaException {
 
-        return estado.posicionarBarcoHumano(
-                barco, x, y, horizontal);
+        boolean respuesta = estado.posicionarBarcoHumano(barco, x, y, horizontal);
+
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
+
+        return respuesta;
     }
 
     public void posicionarFlotaMaquina() throws BatallaException {
@@ -50,11 +65,14 @@ public class Batalla {
     public void reiniciarPosicionesHumanas() throws BatallaException {
 
         estado.reiniciarPosicionesHumanas();
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
     }
 
     public void cambiarEstado(EstadoBatalla nuevoEstado) {
-        
+
         estado = nuevoEstado;
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
+        notificar(Eventos.cambioEstado);
     }
 
     public void iniciarCombate() throws BatallaException {
@@ -62,19 +80,135 @@ public class Batalla {
         estado.iniciarCombate();
     }
 
-    public void librarBatalla() throws BatallaException {
+    public synchronized Ronda jugarRonda(int x, int y)
+            throws BatallaException {
 
-    if (!getFlotaHumana().estaPosicionada()) {
-        throw new BatallaException(
-                "Primero debés posicionar todos tus barcos"
-        );
+        Ronda ronda = estado.jugarRonda(x, y);
+
+        Fachada.getInstancia().notificar(Fachada.Eventos.cambioListaBatallas);
+
+        return ronda;
     }
 
-    posicionarFlotaMaquina();
-    iniciarCombate();
-}
+    public boolean revelarFlotaEnemiga() throws BatallaException {
+        return estado.revelarFlotaEnemiga();
+    }
+
+    // FIN OPERACIONES QUE DELEGAN EN EL ESTADO
+
+    public void librarBatalla() throws BatallaException {
+
+        if (!getFlotaHumana().estaPosicionada()) {
+            throw new BatallaException(
+                    "Primero debés posicionar todos tus barcos");
+        }
+
+        posicionarFlotaMaquina();
+        iniciarCombate();
+    }
+
+    public List<Integer> getTamanosBajasEnemigas() {
+
+        List<Integer> tamanos = new ArrayList<>();
+
+        for (Ronda ronda : rondas) {
+
+            Disparo disparo = ronda.getDisparoHumano();
+
+            if (disparo.getResultado() == ResultadoDisparo.HUNDIDO) {
+
+                Barco barco = disparo.getCelda().getBarco();
+
+                tamanos.add(barco.getTamano());
+            }
+        }
+
+        return tamanos;
+    }
+
+    public void agregarRonda(Ronda ronda) throws BatallaException {
+        if (ronda == null) {
+            throw new BatallaException("La ronda no puede ser nula");
+        }
+
+        if (ronda.getNumero() != rondas.size() + 1) {
+            throw new BatallaException("El número de ronda no es válido");
+        }
+
+        rondas.add(ronda);
+    }
+
+    public void configurarTactica(Tactica tactica) throws BatallaException {
+        maquina.setTactica(tactica);
+    }
+
+    public List<Ronda> getRondas() {
+        return new ArrayList<>(rondas);
+    }
+
+    public int getCantidadRondas() {
+        return rondas.size();
+    }
+
+    public boolean estaGanada() {
+        return estado.estaGanada();
+    }
+
+    public boolean estaPerdida() {
+        return estado.estaPerdida();
+    }
 
     // OPERACIONES INTERNAS: EJECUTAN LA LOGICA
+
+    public Ronda ejecutarRondaCombate(int x, int y)
+            throws BatallaException {
+
+        Oceano oceanoMaquina = maquina.getOceano();
+        Oceano oceanoHumano = humano.getOceano();
+
+        Celda objetivoHumano = oceanoMaquina.obtenerCelda(x, y);
+
+        if (objetivoHumano == null) {
+            throw new BatallaException("El disparo está fuera del océano");
+        }
+
+        if (objetivoHumano.fueDisparada()) {
+            throw new BatallaException("Ya se disparó a esa celda");
+        }
+
+        Disparo disparoHumano = humano.disparar(oceanoMaquina, objetivoHumano);
+
+        Ronda ronda = new Ronda(rondas.size() + 1, disparoHumano);
+
+        if (maquina.getFlota().estaHundida()) {
+
+            agregarRonda(ronda);
+            cambiarEstado(new EstadoGanada(this));
+
+            return ronda;
+        }
+
+        Celda objetivoMaquina = maquina.elegirCeldaParaDisparar(oceanoHumano);
+
+        if (objetivoMaquina == null) {
+            throw new BatallaException(
+                    "La máquina no tiene celdas disponibles");
+        }
+
+        Disparo disparoMaquina = maquina.disparar(oceanoHumano, objetivoMaquina);
+
+        ronda.registrarDisparoMaquina(disparoMaquina);
+
+        agregarRonda(ronda);
+
+        if (humano.getFlota().estaHundida()) {
+            cambiarEstado(new EstadoPerdida(this));
+        }
+
+        notificar(Eventos.nuevaRonda);
+
+        return ronda;
+    }
 
     public boolean ejecutarPosicionarBarcoHumano(
             Barco barco, int x, int y, boolean horizontal)
@@ -98,6 +232,8 @@ public class Batalla {
                     "No se puede posicionar el barco en esa ubicación");
         }
 
+        notificar(Eventos.cambioFlota);
+
         return true;
     }
 
@@ -118,6 +254,7 @@ public class Batalla {
                 humano.getOceano().desposicionarBarco(barco);
             }
         }
+        notificar(Eventos.cambioFlota);
     }
 
     // GETTERS

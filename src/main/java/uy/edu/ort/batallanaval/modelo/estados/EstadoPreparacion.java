@@ -3,6 +3,7 @@ package uy.edu.ort.batallanaval.modelo.estados;
 
 import uy.edu.ort.batallanaval.modelo.Barco;
 import uy.edu.ort.batallanaval.modelo.Batalla;
+import uy.edu.ort.batallanaval.modelo.Ronda;
 import uy.edu.ort.batallanaval.modelo.excepciones.BatallaException;
 
 public class EstadoPreparacion extends EstadoBatalla {
@@ -34,22 +35,33 @@ public class EstadoPreparacion extends EstadoBatalla {
         getBatalla().ejecutarPosicionarFlotaMaquina();
     }
 
-    
-@Override
-public void iniciarCombate() throws BatallaException {
+    @Override
+    public Ronda jugarRonda(int x, int y)
+            throws BatallaException {
 
-    if (!getBatalla().getFlotaHumana().estaPosicionada()) {
         throw new BatallaException(
-                "La flota humana no está completamente posicionada");
+                "No se puede disparar antes de iniciar el combate");
     }
 
-    if (!getBatalla().getFlotaMaquina().estaPosicionada()) {
-        throw new BatallaException(
-                "La flota de la máquina no está completamente posicionada");
+    @Override
+    public void iniciarCombate() throws BatallaException {
+
+        if (!getBatalla().getFlotaHumana().estaPosicionada()) {
+            throw new BatallaException(
+                    "La flota humana no está completamente posicionada");
+        }
+
+        if (!getBatalla().getFlotaMaquina().estaPosicionada()) {
+            throw new BatallaException(
+                    "La flota de la máquina no está completamente posicionada");
+        }
+
+        getBatalla().cambiarEstado(new EstadoCombate(getBatalla()));
     }
 
-    getBatalla().cambiarEstado(
-            new EstadoCombate(getBatalla()));
-}
+    @Override
+    public boolean revelarFlotaEnemiga() throws BatallaException {
+        return false;
+    }
 
 }

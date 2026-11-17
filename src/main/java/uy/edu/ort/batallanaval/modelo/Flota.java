@@ -81,19 +81,6 @@ public class Flota {
         return new ArrayList<>(barcos);
     }
 
-    public List<String> getDescripcionBarcos() {
-
-        List<String> descripciones = new ArrayList<>();
-
-        for (Barco barco : barcos) {
-            descripciones.add(
-                    barco.getTipo().getNombre()
-                            + " (" + barco.getTamano() + " celdas)");
-        }
-
-        return descripciones;
-    }
-
     public Barco obtenerBarco(int indice) throws BatallaException {
 
         if (indice < 0 || indice >= barcos.size()) {
@@ -101,26 +88,6 @@ public class Flota {
         }
 
         return barcos.get(indice);
-    }
-
-    public List<String> getBarcosDisponibles() {
-
-        List<String> disponibles = new ArrayList<>();
-
-        for (int i = 0; i < barcos.size(); i++) {
-
-            Barco barco = barcos.get(i);
-
-            if (barco.estaPosicionado()) {
-                disponibles.add(null);
-            } else {
-                disponibles.add(
-                        barco.getTipo().getNombre()
-                                + " (" + barco.getTamano() + " celdas)");
-            }
-        }
-
-        return disponibles;
     }
 
 }

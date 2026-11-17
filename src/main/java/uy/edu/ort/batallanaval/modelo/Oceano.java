@@ -148,6 +148,23 @@ public class Oceano {
         return ResultadoDisparo.IMPACTO;
     }
 
+    public Disparo realizarDisparo(int x, int y) throws BatallaException {
+
+        Celda celda = obtenerCelda(x, y);
+
+        if (celda == null) {
+            throw new BatallaException("El disparo está fuera del océano");
+        }
+
+        if (celda.fueDisparada()) {
+            throw new BatallaException("Ya se disparó a esa celda");
+        }
+
+        ResultadoDisparo resultado = recibirDisparo(x, y);
+
+        return new Disparo(celda, resultado);
+    }
+
     public void desposicionarBarco(Barco barco) {
         barco.desposicionar();
     }
