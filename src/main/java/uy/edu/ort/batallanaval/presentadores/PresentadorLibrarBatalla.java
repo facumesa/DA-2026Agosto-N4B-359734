@@ -92,19 +92,11 @@ public class PresentadorLibrarBatalla implements Observador {
     @PostMapping("/combate/clickEnAguasEnemigas")
     public Commands clickEnAguasEnemigas(
             @RequestParam int coordenadaVertical,
-            @RequestParam int coordenadaHorizontal,
-            @SessionAttribute(name = "lugarBatalla", required = false) String lugar) throws BatallaException {
-
-        if (lugar == null) {
-            return Commands.create(
-                    mensaje("No hay una batalla seleccionada"));
-        }
-
-        Batalla batalla = fachada.buscarBatalla(lugar);
+            @RequestParam int coordenadaHorizontal) throws BatallaException {
 
         if (batalla == null) {
             return Commands.create(
-                    mensaje("No se encontró la batalla"));
+                    mensaje("No hay una batalla seleccionada"));
         }
 
         Ronda ronda = batalla.jugarRonda(
